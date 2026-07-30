@@ -2,6 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 
 const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('opsphere-sync') : null
 
+interface SyncMessage {
+  key: string
+  value: unknown
+  /** Identifica a aba de origem: sem isto, uma aba reagiria à própria mensagem. */
+  origin: string
+}
+
+/** Id desta aba. `crypto.randomUUID` não existe em contextos inseguros nem em jsdom antigo. */
+const TAB_ID = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+  ? crypto.randomUUID()
+  : `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`
+
 export function useLocalStorage<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
     try {
@@ -9,19 +21,28 @@ export function useLocalStorage<T>(key: string, initial: T) {
       return stored ? JSON.parse(stored) as T : initial
     } catch { return initial }
   })
-  const skipBroadcast = useRef(false)
+  // Guarda o último valor recebido de outra aba para não reemiti-lo em eco.
+  const lastSynced = useRef<unknown>(undefined)
 
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value))
-    if (channel && !skipBroadcast.current) channel.postMessage({ key, value })
-    skipBroadcast.current = false
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // Quota estourada ou storage bloqueado (modo privado/iframe): o estado em memória
+      // continua válido, então degradamos silenciosamente em vez de derrubar o render.
+      return
+    }
+    // Só publica mudanças originadas nesta aba.
+    if (channel && !Object.is(lastSynced.current, value)) {
+      channel.postMessage({ key, value, origin: TAB_ID } satisfies SyncMessage)
+    }
   }, [key, value])
 
   useEffect(() => {
     if (!channel) return
-    const handler = (event: MessageEvent<{ key: string; value: unknown }>) => {
-      if (event.data?.key !== key) return
-      skipBroadcast.current = true
+    const handler = (event: MessageEvent<SyncMessage>) => {
+      if (event.data?.key !== key || event.data.origin === TAB_ID) return
+      lastSynced.current = event.data.value
       setValue(event.data.value as T)
     }
     channel.addEventListener('message', handler)
