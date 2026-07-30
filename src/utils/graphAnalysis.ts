@@ -1,7 +1,12 @@
 import type { GraphLink, GraphNode } from '../types'
 
-type LinkEnd = string | { id: string }
-const idOf = (v: LinkEnd) => typeof v === 'string' ? v : v.id
+/** Uma ponta de aresta pode ser o id cru ou o nó já resolvido pela simulação do D3. */
+export type LinkEnd = string | number | { id: string }
+
+/** Fonte única de verdade para extrair o id de uma ponta de aresta (grafos e simulação D3). */
+export const linkEndId = (v: LinkEnd): string => typeof v === 'object' ? v.id : String(v)
+
+const idOf = linkEndId
 
 export interface CycleResult {
   hasCycle: boolean
@@ -28,25 +33,26 @@ export function detectCycle(nodes: GraphNode[], links: GraphLink[]): CycleResult
   const cycleNodes = new Set<string>()
   const cycleLinks = new Set<string>()
 
-  function dfs(node: string): boolean {
+  // O backtracking (onStack.delete + path.pop) precisa acontecer sempre, inclusive quando um
+  // ciclo é encontrado: sair cedo deixaria nós presos em `onStack` e faria a próxima raiz da
+  // varredura reportar ciclos inexistentes.
+  function dfs(node: string) {
     visited.add(node)
     onStack.add(node)
     path.push(node)
     for (const next of adjacency.get(node) || []) {
       if (onStack.has(next)) {
-        const idx = path.indexOf(next)
-        const cyclePath = path.slice(idx)
+        const cyclePath = path.slice(path.indexOf(next))
         cyclePath.forEach(n => cycleNodes.add(n))
         for (let i = 0; i < cyclePath.length; i++) {
           cycleLinks.add(linkKey(cyclePath[i], cyclePath[(i + 1) % cyclePath.length]))
         }
-        return true
+      } else if (!visited.has(next)) {
+        dfs(next)
       }
-      if (!visited.has(next) && dfs(next)) return true
     }
     onStack.delete(node)
     path.pop()
-    return false
   }
 
   for (const n of nodes) {
