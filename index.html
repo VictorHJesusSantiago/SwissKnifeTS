@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- A meta de Content-Security-Policy é injetada apenas no build de produção
+         (ver `cspPlugin` em vite.config.ts): em dev o Vite insere um script inline de
+         React Refresh que `script-src 'self'` bloquearia, derrubando o HMR. -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- As fontes são auto-hospedadas e usadas no primeiro paint; precarregá-las evita o flash
+         de texto com fonte de fallback. Só os subsets `latin` (o caso comum em pt-BR/en);
+         `latin-ext` é buscado sob demanda pelo unicode-range. -->
+    <link rel="preload" href="/fonts/manrope-400-800var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#07111f" />
     <meta name="description" content="Opsphere — centro unificado de operações de engenharia." />
     <link rel="manifest" href="/manifest.webmanifest" />
