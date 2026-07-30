@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import * as d3 from 'd3'
 import type { GraphLink, GraphNode } from '../../types'
-import { linkKey } from '../../utils/graphAnalysis'
+import { prefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { linkEndId, linkKey } from '../../utils/graphAnalysis'
 
 export interface TopologyGraphHandle {
   /** Animates a marker across a chain of connected node ids (a "packet trace"). */
@@ -42,7 +43,7 @@ interface Props {
   spofNodeIds?: Set<string>
 }
 
-const endId = (v: string | { id: string }) => typeof v === 'string' ? v : v.id
+const endId = linkEndId
 
 export const TopologyGraph = forwardRef<TopologyGraphHandle, Props>(function TopologyGraph(
   { nodes, links, onSelect, hiddenGroups, blastNodeIds, cycleNodeIds, cycleLinkKeys, selectedId, diffNodeIds, annotatedNodeIds, heatmap, pathNodeIds, extraNodeClass, compareNodeIds, teamColor, teamHighlightIds, spofNodeIds }, ref,
@@ -60,7 +61,7 @@ export const TopologyGraph = forwardRef<TopologyGraphHandle, Props>(function Top
 
     const visible = nodes.filter(n => !hiddenGroups?.has(n.group))
     const visibleIds = new Set(visible.map(n => n.id))
-    const visibleLinks = links.filter(l => visibleIds.has(endId(l.source as any)) && visibleIds.has(endId(l.target as any)))
+    const visibleLinks = links.filter(l => visibleIds.has(endId(l.source)) && visibleIds.has(endId(l.target)))
 
     const nodeData: SimulationNode[] = visible.map(n => ({ ...n }))
     const linkData: SimulationLink[] = visibleLinks.map(l => ({ ...l }))
@@ -80,7 +81,7 @@ export const TopologyGraph = forwardRef<TopologyGraphHandle, Props>(function Top
       .attr('stroke-width', d => heatmap ? 1.5 + ((d.value || 0) / maxValue) * 7 : 1 + (d.value || 20) / 35)
       .attr('stroke', d => heatmap ? d3.interpolateRgb('#3a6fd8', '#ff5a3c')((d.value || 0) / maxValue) : null)
       .attr('class', d => {
-        const s = endId(d.source as any), t = endId(d.target as any)
+        const s = endId(d.source), t = endId(d.target)
         const classes = [cycleLinkKeys?.has(linkKey(s, t)) ? 'graph-link--cycle' : '']
         if (pathNodeIds && pathNodeIds.size > 0 && !(pathNodeIds.has(s) && pathNodeIds.has(t))) classes.push('graph-link--dim')
         return classes.filter(Boolean).join(' ')
@@ -136,6 +137,19 @@ export const TopologyGraph = forwardRef<TopologyGraphHandle, Props>(function Top
       if (animRef.current) cancelAnimationFrame(animRef.current)
       const marker = markerRef.current
       if (!marker || path.length < 2) { onDone?.(); return }
+      // Com movimento reduzido, o marcador percorreria a tela repetidamente. Saltamos direto
+      // para o destino: o caminho continua destacado pelo `pathNodeIds`, então nenhuma
+      // informação é perdida — só o movimento.
+      if (prefersReducedMotion()) {
+        const last = posRef.current.get(path[path.length - 1])
+        if (last) {
+          marker.setAttribute('cx', String(last.x))
+          marker.setAttribute('cy', String(last.y))
+        }
+        d3.select(marker).attr('opacity', 0)
+        onDone?.()
+        return
+      }
       d3.select(marker).attr('opacity', 1)
       const segmentMs = 550
       let seg = 0

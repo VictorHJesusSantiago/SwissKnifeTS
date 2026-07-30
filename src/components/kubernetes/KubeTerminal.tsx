@@ -41,7 +41,8 @@ export function KubeTerminal({ contextLabel, storageKey = 'default' }: Props) {
   const [input, setInput] = useState('')
   const [commandHistory, setCommandHistory] = useLocalStorage<string[]>(`opsphere-kube-cmdhistory-${storageKey}`, [])
   const [favorites, setFavorites] = useLocalStorage<string[]>('opsphere-kube-favorite-commands', [])
-  const [historyCursor, setHistoryCursor] = useState<number | null>(null)
+  // Cursor de navegação no histórico (setas ↑/↓); só é lido dentro do updater de setHistoryCursor.
+  const [, setHistoryCursor] = useState<number | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const execute = (raw: string) => {
