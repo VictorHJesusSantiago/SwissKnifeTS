@@ -50,7 +50,7 @@ export function TourOverlay() {
   const cardWidth = 320
   const gap = 14
   let cardTop = rect ? rect.top + rect.height + gap : window.innerHeight / 2 - 80
-  let cardLeft = rect ? Math.min(Math.max(rect.left, 12), window.innerWidth - cardWidth - 12) : window.innerWidth / 2 - cardWidth / 2
+  const cardLeft = rect ? Math.min(Math.max(rect.left, 12), window.innerWidth - cardWidth - 12) : window.innerWidth / 2 - cardWidth / 2
 
   if (rect && cardTop + 220 > window.innerHeight) {
     cardTop = Math.max(rect.top - 220 - gap, 12)
