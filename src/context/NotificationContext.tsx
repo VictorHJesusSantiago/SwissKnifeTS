@@ -1,10 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useUIPrefs } from './UIPrefsContext'
 import { playBeep } from '../utils/sound'
 import type { NotificationItem, Severity } from '../types'
 
-interface Toast extends NotificationItem { }
+type Toast = NotificationItem
 
 interface NotificationCtx {
   notifications: NotificationItem[]
@@ -19,6 +19,9 @@ interface NotificationCtx {
 
 const Ctx = createContext<NotificationCtx | null>(null)
 
+const TOAST_TTL_MS = 5_000
+const MAX_NOTIFICATIONS = 50
+
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useLocalStorage<NotificationItem[]>('opsphere-notifications', [
     { id: 'n1', title: 'Pipeline falhou', message: 'web-storefront falhou nos testes na branch main.', tone: 'critical', time: 'há 18 min', read: false },
@@ -27,25 +30,45 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   ])
   const [toasts, setToasts] = useState<Toast[]>([])
   const { soundEnabled } = useUIPrefs()
+  // `Date.now()` sozinho colide quando duas notificações são criadas no mesmo milissegundo,
+  // gerando chaves React duplicadas e toasts que se dispensam mutuamente.
+  const sequence = useRef(0)
+  const dismissTimers = useRef<number[]>([])
 
-  const addNotification: NotificationCtx['addNotification'] = (title, message, tone = 'info') => {
-    const item: NotificationItem = { id: `n${Date.now()}`, title, message, tone, time: 'agora', read: false }
-    setNotifications(list => [item, ...list].slice(0, 50))
+  useEffect(() => {
+    const timers = dismissTimers
+    return () => { timers.current.forEach(window.clearTimeout); timers.current = [] }
+  }, [])
+
+  const addNotification = useCallback<NotificationCtx['addNotification']>((title, message, tone = 'info') => {
+    const item: NotificationItem = { id: `n${Date.now()}-${sequence.current++}`, title, message, tone, time: 'agora', read: false }
+    setNotifications(list => [item, ...list].slice(0, MAX_NOTIFICATIONS))
     setToasts(list => [...list, item])
     if (soundEnabled) playBeep(tone)
-    setTimeout(() => setToasts(list => list.filter(t => t.id !== item.id)), 5000)
-  }
+    const timer = window.setTimeout(() => {
+      setToasts(list => list.filter(t => t.id !== item.id))
+      dismissTimers.current = dismissTimers.current.filter(id => id !== timer)
+    }, TOAST_TTL_MS)
+    dismissTimers.current.push(timer)
+  }, [setNotifications, soundEnabled])
 
-  const markRead = (id: string) => setNotifications(list => list.map(n => n.id === id ? { ...n, read: true } : n))
-  const markAllRead = () => setNotifications(list => list.map(n => ({ ...n, read: true })))
-  const clearAll = () => setNotifications([])
-  const dismissToast = (id: string) => setToasts(list => list.filter(t => t.id !== id))
+  const markRead = useCallback((id: string) => setNotifications(list => list.map(n => n.id === id ? { ...n, read: true } : n)), [setNotifications])
+  const markAllRead = useCallback(() => setNotifications(list => list.map(n => ({ ...n, read: true }))), [setNotifications])
+  const clearAll = useCallback(() => setNotifications([]), [setNotifications])
+  const dismissToast = useCallback((id: string) => setToasts(list => list.filter(t => t.id !== id)), [])
 
-  const unreadCount = notifications.filter(n => !n.read).length
+  const value = useMemo<NotificationCtx>(() => ({
+    notifications,
+    unreadCount: notifications.filter(n => !n.read).length,
+    addNotification,
+    markRead,
+    markAllRead,
+    clearAll,
+    toasts,
+    dismissToast,
+  }), [notifications, addNotification, markRead, markAllRead, clearAll, toasts, dismissToast])
 
-  return <Ctx.Provider value={{ notifications, unreadCount, addNotification, markRead, markAllRead, clearAll, toasts, dismissToast }}>
-    {children}
-  </Ctx.Provider>
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export function useNotifications() {
