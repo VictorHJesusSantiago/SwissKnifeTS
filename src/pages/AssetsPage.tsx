@@ -21,6 +21,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useI18n } from '../i18n/I18nContext'
 import type { TranslationKey } from '../i18n/translations'
 import type { Asset } from '../types'
+import { toggleInSet } from '../utils/collections'
 import { classNames, formatCurrency } from '../utils/format'
 import '../styles/assets-extra.css'
 import '../styles/assets-extra2.css'
@@ -241,11 +242,7 @@ export default function AssetsPage() {
     logAction(t('assets.audit.reportExported'), t('assets.audit.depreciationReportExported'))
   }
 
-  const toggleSelected = (id: string) => setSelectedIds(prev => {
-    const next = new Set(prev)
-    if (next.has(id)) next.delete(id); else next.add(id)
-    return next
-  })
+  const toggleSelected = (id: string) => setSelectedIds(prev => toggleInSet(prev, id))
 
   const transferOwnership = (asset: Asset) => {
     if (!transferOwner.trim()) return
