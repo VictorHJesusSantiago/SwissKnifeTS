@@ -124,14 +124,12 @@ export default function TerraformPage(){
  const filteredTree=useMemo(()=>{
   let source = tree
   if (q) {
-   source = tree
-    .map(module=>{
-     const moduleMatches=module.id.toLowerCase().includes(q)
-     const children=(module.children||[]).filter(c=>c.id.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||Object.values(c.attrs||{}).some(v=>v.toLowerCase().includes(q)))
-     if(moduleMatches||children.length)return {...module,children:moduleMatches?module.children:children}
-     return null
-    })
-    .filter((m):m is Resource=>m!==null)
+   source = tree.flatMap<Resource>(module=>{
+    const moduleMatches=module.id.toLowerCase().includes(q)
+    const children=(module.children||[]).filter(c=>c.id.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||Object.values(c.attrs||{}).some(v=>v.toLowerCase().includes(q)))
+    if(!moduleMatches&&children.length===0)return []
+    return [{...module,children:moduleMatches?module.children:children}]
+   })
   }
   if (tagFilter !== 'all') {
    source = source

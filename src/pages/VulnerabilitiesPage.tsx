@@ -16,6 +16,7 @@ import { baseProbabilityBySeverity, detectedAtById, slaDaysBySeverity } from '..
 import { runbookSuggestionBySeverity, scanCandidates, weeklyTrend } from '../data/vulnerabilitiesExtra2'
 import { cveCatalog, remediationChecklistItems } from '../data/vulnerabilitiesExtra3'
 import { useI18n } from '../i18n/I18nContext'
+import { escapeHtml, openInNewTab } from '../utils/html'
 import { getSeed, mulberry32 } from '../utils/seed'
 import type { Vulnerability } from '../types'
 import '../styles/vulnerabilities-extra.css'
@@ -25,6 +26,8 @@ import '../styles/vulnerabilities-extra3.css'
 type SortKey='cvss'|'severity'|'due'
 const severityRank:Record<Vulnerability['severity'],number>={'Crítica':4,'Alta':3,'Média':2,'Baixa':1}
 const NOW = new Date('2026-07-07T12:00:00')
+/** Janela em que a blob URL do relatório continua válida para a aba recém-aberta. */
+const REPORT_URL_TTL_MS = 10_000
 
 function download(filename:string,content:string,type='text/csv'){
  const blob=new Blob([content],{type})
@@ -293,25 +296,24 @@ export default function VulnerabilitiesPage(){
  const generateReport = () => {
   const counts: Record<string, number> = {}
   items.forEach(v => { counts[v.severity] = (counts[v.severity] ?? 0) + 1 })
-  const rows = items.map(v => `<tr><td>${v.cve}</td><td>${v.severity}</td><td>${v.cvss}</td><td>${v.asset}</td><td>${v.status}</td></tr>`).join('')
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t('vulnerabilities.report.title')}</title>
+  const rows = items.map(v => `<tr><td>${escapeHtml(v.cve)}</td><td>${escapeHtml(v.severity)}</td><td>${escapeHtml(v.cvss)}</td><td>${escapeHtml(v.asset)}</td><td>${escapeHtml(v.status)}</td></tr>`).join('')
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(t('vulnerabilities.report.title'))}</title>
   <style>body{font-family:Arial,sans-serif;padding:32px;color:#1a1a1a}h1{font-size:20px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px 10px;font-size:12px;text-align:left}th{background:#f0f0f0}.summary{display:flex;gap:20px;margin:18px 0}.summary div{padding:12px 16px;border:1px solid #ccc;border-radius:8px}</style>
   </head><body>
   <h1>${t('vulnerabilities.report.heading')}</h1>
   <p>${t('vulnerabilities.report.generatedAt')} ${new Date().toLocaleString('pt-BR')} · OpsPhere</p>
   <h2>${t('vulnerabilities.report.execSummary')}</h2>
-  <div class="summary">${Object.entries(counts).map(([sev, n]) => `<div><strong>${n}</strong><br/>${sev}</div>`).join('')}<div><strong>${items.length}</strong><br/>${t('vulnerabilities.report.total')}</div></div>
+  <div class="summary">${Object.entries(counts).map(([sev, n]) => `<div><strong>${escapeHtml(n)}</strong><br/>${escapeHtml(sev)}</div>`).join('')}<div><strong>${items.length}</strong><br/>${t('vulnerabilities.report.total')}</div></div>
   <h2>${t('vulnerabilities.report.details')}</h2>
   <table><thead><tr><th>${t('vulnerabilities.report.cve')}</th><th>${t('vulnerabilities.report.severity')}</th><th>${t('vulnerabilities.report.cvss')}</th><th>${t('vulnerabilities.report.asset')}</th><th>${t('vulnerabilities.report.status')}</th></tr></thead><tbody>${rows}</tbody></table>
   </body></html>`
   const blob = new Blob([html], { type: 'text/html' })
   const url = URL.createObjectURL(blob)
-  const win = window.open(url, '_blank')
-  if (!win) {
+  if (!openInNewTab(url)) {
    const a = document.createElement('a')
    a.href = url; a.download = 'relatorio-compliance-vulnerabilidades.html'; a.click()
   }
-  setTimeout(() => URL.revokeObjectURL(url), 10000)
+  setTimeout(() => URL.revokeObjectURL(url), REPORT_URL_TTL_MS)
  }
 
  return <><PageHeader eyebrow={t('vulnerabilities.eyebrow')} title={t('vulnerabilities.title')} description={t('vulnerabilities.description')} actions={<>

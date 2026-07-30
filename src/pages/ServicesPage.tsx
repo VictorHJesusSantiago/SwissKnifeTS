@@ -10,6 +10,7 @@ import '../styles/network-extra.css'
 import { serviceLinks, serviceNodes } from '../data/mockData'
 import { useI18n } from '../i18n/I18nContext'
 import type { GraphNode } from '../types'
+import { toggleInSet } from '../utils/collections'
 import { blastRadius, detectCycle } from '../utils/graphAnalysis'
 
 const links=[...serviceLinks,...extraServiceLinks]
@@ -37,7 +38,7 @@ export default function ServicesPage(){
   graphRef.current?.playTrace(TRACE_PATH,()=>setPlaying(false))
   logAction('Serviços: trace de requisição',TRACE_PATH.join(' → '))
  }
- const toggleGroup=(g:string)=>setHiddenGroups(prev=>{const next=new Set(prev);next.has(g)?next.delete(g):next.add(g);return next})
+ const toggleGroup=(g:string)=>setHiddenGroups(prev=>toggleInSet(prev,g))
  const exportImage=()=>{
   graphRef.current?.exportPng('mapa-servicos.png')
   addNotification('Exportação concluída','O mapa de microsserviços foi exportado como PNG.','healthy')

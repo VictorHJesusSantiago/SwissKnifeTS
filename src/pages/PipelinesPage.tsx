@@ -3,7 +3,7 @@ import '../styles/pipelines-extra2.css'
 import '../styles/pipelines-extra3.css'
 import {
   AlertOctagon, ArrowRight, Check, CheckCircle2, ChevronDown, Circle, Clock3, DollarSign, Download, Edit3,
-  FastForward, GitBranch, Grid3x3, GripVertical, History, Package, Pause, Play, Radio, RefreshCw, RotateCcw,
+  GitBranch, Grid3x3, GripVertical, History, Package, Pause, Play, Radio, RefreshCw, RotateCcw,
   Square, Star, Trash2, Users, X, XCircle,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -21,7 +21,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 import { pipelines as source } from '../data/mockData'
 import { getHistoryFor, type PipelineRun } from '../data/pipelinesExtra'
 import {
-  BREAKER_AUTHORS, BUILD_PLATFORMS, breakerFor, computeDora, isFlaky, makeWebhookEntry,
+  BUILD_PLATFORMS, breakerFor, computeDora, isFlaky, makeWebhookEntry,
   simulateMatrixResult, type BuildPlatform, type WebhookLogEntry,
 } from '../data/pipelinesExtra2'
 import {
@@ -331,7 +331,6 @@ export default function PipelinesPage() {
       })
     }, 1200 / replaySpeed)
     return () => { if (replayTimer.current) window.clearInterval(replayTimer.current) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replaying, replaySpeed, replayStages.length])
   useEffect(() => { stopReplay(); setReplayIndex(0) }, [selected?.id])
 
