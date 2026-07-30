@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+/* As fontes vêm de ./fonts.css (auto-hospedadas, importado em main.tsx antes deste arquivo).
+   Não reintroduza um @import de CDN aqui: além do vazamento de privacidade, um @import no topo
+   do CSS cria um waterfall serial de render-blocking. */
 
 :root {
   color-scheme: dark;
@@ -23,7 +25,11 @@
 }
 
 * { box-sizing: border-box; }
-html { min-width: 1180px; background: var(--bg); }
+/* WCAG 1.4.10 (Reflow): o documento não pode forçar scroll horizontal. O `min-width: 1180px`
+   anterior obrigava scroll bidimensional em TODO o conteúdo, inclusive texto. As tabelas densas
+   e os grafos — que a norma isenta por exigirem layout bidimensional — rolam dentro do próprio
+   container (ver .table-panel / .graph-scroll abaixo). */
+html { min-width: 320px; background: var(--bg); }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 85% -10%, #112b3d 0, transparent 28%), var(--bg); }
 button, input, select { font: inherit; }
 button { color: inherit; }
@@ -66,7 +72,7 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
 .icon-button:hover { color: var(--text); border-color: var(--border-light); }
 .icon-button b { position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; background: var(--danger); border-radius: 50%; }
 .avatar,.mini-avatar { display: grid; place-items: center; border-radius: 50%; color: #0b1522; background: linear-gradient(135deg,#6ce5c4,#8aa0ff); font-weight: 800; }
-.avatar { width: 34px; height: 34px; font-size: 11px; }
+.avatar { width: 34px; height: 34px; padding: 0; border: 0; font-size: 11px; cursor: pointer; }
 .mini-avatar { width: 25px; height: 25px; font-size: 8px; }
 .content { max-width: 1540px; margin: 0 auto; padding: 32px 30px 60px; }
 .page-header { display: flex; align-items: end; justify-content: space-between; margin-bottom: 26px; }
@@ -179,7 +185,7 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
 .terraform-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}.resource-tree{padding:12px}.resource-tree>.search-input{margin-bottom:10px}.tree-summary{display:flex;justify-content:space-between;padding:9px;color:var(--muted);font-size:8px}.tree-module>button{width:100%;height:38px;display:flex;align-items:center;gap:7px;padding:0 8px;border:0;color:#aeb9c8;background:transparent;text-align:left;font-size:9px}.tree-module>button svg{width:14px;color:var(--muted)}.tree-module>button span{margin-left:auto;color:var(--muted)}.tree-module>div{padding-left:24px}.tree-module>div button{width:100%;height:31px;display:flex;align-items:center;gap:8px;padding:0 8px;border:0;border-radius:5px;color:var(--muted);background:transparent;text-align:left;font:8px 'DM Mono'}.tree-module>div button i{width:5px;height:5px;border-radius:50%;background:#52677c}.tree-module>div button.is-selected{color:var(--accent);background:#112e32}.tree-module>div button.is-selected i{background:var(--accent)}
 .resource-detail{overflow:hidden}.resource-visual{display:flex;align-items:center;gap:13px;margin:18px;padding:15px;border:1px solid var(--border);border-radius:9px;color:var(--accent);background:#0b1725}.resource-visual strong,.resource-visual span{display:block}.resource-visual strong{font:11px 'DM Mono'}.resource-visual span{margin-top:4px;color:var(--muted);font-size:8px}.resource-detail>h3{margin:20px 18px 8px}.attribute-table{margin:0 18px;border:1px solid var(--border);border-radius:8px;overflow:hidden}.attribute-table>div{display:grid;grid-template-columns:1fr 1.2fr;padding:9px 11px;border-bottom:1px solid var(--border);font-size:8px}.attribute-table>div:last-child{border:0}.attribute-table code{color:#8097ff}.attribute-table span{color:#aab7c5}.state-code{max-height:180px;color:#91b9b2}
 .k8s-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px;margin-bottom:14px}.donut-pair{display:flex;justify-content:center;gap:35px}.donut-pair .donut-wrap{width:120px;height:120px;margin:20px 0 0}.node-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:16px}.node-grid>div{padding:9px;border:1px solid var(--border);border-radius:7px;color:var(--accent);background:#0b1725}.node-grid strong,.node-grid span{display:block;margin-top:5px;font-size:8px}.node-grid span{color:var(--muted);font-size:7px}.node-grid .has-warning{color:var(--warning);border-color:#594c2e;background:#2b271e}
-.table-panel{overflow:hidden}.table-panel .panel__header .text-success{display:flex;align-items:center;gap:5px;font-size:8px}.data-table{min-width:850px}.data-table__head,.data-table__row{display:grid;grid-template-columns:1.8fr 1fr .8fr .7fr .8fr .6fr 45px;align-items:center;gap:10px;padding:0 16px}.data-table__head{height:37px;color:#566a80;background:#091522;font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}.data-table__row{min-height:48px;border-top:1px solid var(--border);color:#9caabd;font-size:8px}.data-table__row:hover{background:#0f2032}.data-table__row>span:first-child{display:flex;align-items:center;gap:7px;color:#c6d1dd}.data-table__row>span:first-child>span strong,.data-table__row>span:first-child>span small,.data-table__row>span:first-child strong,.data-table__row>span:first-child small{display:block}.data-table__row small{margin-top:3px;color:var(--muted);font-size:7px}.data-table__row .icon-button{width:27px;height:27px}
+.table-panel{overflow-x:auto;overflow-y:hidden}.table-panel .panel__header .text-success{display:flex;align-items:center;gap:5px;font-size:8px}.data-table{min-width:850px}.data-table__head,.data-table__row{display:grid;grid-template-columns:1.8fr 1fr .8fr .7fr .8fr .6fr 45px;align-items:center;gap:10px;padding:0 16px}.data-table__head{height:37px;color:#566a80;background:#091522;font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}.data-table__row{min-height:48px;border-top:1px solid var(--border);color:#9caabd;font-size:8px}.data-table__row:hover{background:#0f2032}.data-table__row>span:first-child{display:flex;align-items:center;gap:7px;color:#c6d1dd}.data-table__row>span:first-child>span strong,.data-table__row>span:first-child>span small,.data-table__row>span:first-child strong,.data-table__row>span:first-child small{display:block}.data-table__row small{margin-top:3px;color:var(--muted);font-size:7px}.data-table__row .icon-button{width:27px;height:27px}
 .notice-banner{margin:0 0 16px;padding:13px 15px;align-items:center}.notice-banner svg{color:var(--accent)}.notice-banner strong,.notice-banner span{display:block}.notice-banner span{margin-top:2px;color:var(--muted);font-size:8px}.namespace-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.namespace-card{padding-bottom:13px}.namespace-card>header{display:flex;align-items:center;padding-right:14px}.namespace-card>header .resource-icon{margin-right:10px}.namespace-card>header div:nth-child(2){flex:1}.namespace-card>header h2{font-size:12px}.namespace-card>header span{color:var(--muted);font-size:8px}.provision-status{display:flex;align-items:center;gap:6px;margin:0 18px;padding:8px;border-radius:6px;color:var(--warning);background:#30291d;font-size:8px}.provision-status svg{width:13px}.provision-status.is-active{color:var(--accent);background:#112e2b}.namespace-card .button{width:calc(100% - 36px);margin:0 18px}
 .service-detail>.resource-icon{margin-bottom:13px}.service-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px}.service-kpis>div{padding:10px;border:1px solid var(--border);border-radius:7px;background:#0a1726}.service-kpis span,.service-kpis strong{display:block}.service-kpis span{color:var(--muted);font-size:7px}.service-kpis strong{margin-top:4px;font-size:11px}.dependency-counts{margin:0 18px 15px;display:grid;gap:8px}.dependency-counts span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:8px}.dependency-counts svg{width:13px;color:var(--blue)}.service-detail>.button{width:calc(100% - 36px);margin:0 18px}
 .table-toolbar{padding:12px 15px;margin:0;border-bottom:1px solid var(--border);justify-content:flex-start}.table-toolbar .search-input{width:360px}.table-toolbar>svg{margin-left:auto;color:var(--muted)}.table-toolbar select{font-size:9px}.vuln-table .data-table__row,.vuln-table .data-table__head{grid-template-columns:1.5fr 1fr .7fr .5fr .8fr .55fr 90px}.cvss{display:inline-grid;place-items:center;width:28px;height:25px;border-radius:5px;color:var(--warning);background:#382d1f}.cvss--critica{color:var(--danger);background:#3d1d29}.cvss--baixa{color:var(--accent);background:#12332f}
@@ -289,3 +295,122 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
 .user-switcher__menu button:hover{background:#112236}
 .user-switcher__menu button.is-active{color:var(--accent);background:#112d32}
 .locked-hint{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:7px;color:var(--warning);background:#30291d;font-size:9px}
+
+
+/* ══ Acessibilidade: prefers-reduced-motion (WCAG 2.3.3 / 2.2.2) ═══════════════════════════
+   Usuários com sensibilidade vestibular pedem redução de movimento no sistema operacional.
+   Anular a duração em vez de usar `animation: none` preserva os estados finais e os eventos
+   `transitionend`/`animationend`, então nada de lógica depende de um evento que nunca chega.
+   `!important` é necessário para vencer as declarações inline e por-componente existentes.
+   As animações dirigidas por JS (scroll suave, trace de pacote nos grafos) respeitam a mesma
+   preferência via o hook usePrefersReducedMotion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html { scroll-behavior: auto !important; }
+  /* O spinner comunica progresso; mantê-lo girando devagar preserva o significado sem o
+     efeito estroboscópico. */
+  .spin { animation-duration: 3s !important; animation-iteration-count: infinite !important; }
+  .pulse-dot { box-shadow: 0 0 0 4px #6ce5c41a !important; }
+}
+
+/* ══ Reflow responsivo (WCAG 1.4.10) ═══════════════════════════════════════════════════════
+   O documento não pode forçar scroll horizontal. A app foi desenhada para telas largas de
+   operação, então degradamos a densidade por breakpoint em vez de fixar `min-width: 1180px`
+   no <html> (que obrigava scroll bidimensional em TODO o conteúdo, inclusive texto).
+
+   O prefixo `:root` em várias regras é deliberado: estas classes são definidas em
+   src/styles/*-extra*.css, que o Vite injeta DEPOIS de global.css quando o chunk da página
+   carrega. Com especificidade igual, a regra da página venceria por ordem de origem; `:root`
+   eleva para 0,2,0 e garante o colapso independentemente da ordem de injeção.
+
+   Verificado por e2e em 320/768/1280px nas 16 rotas (ver e2e/navigation.spec.ts). */
+
+/* ── Nível 1 (≤1180px): densidade reduzida, nada de scroll horizontal do documento ───────── */
+@media (max-width: 1180px) {
+  .sidebar { width: 72px; }
+  .sidebar .brand > div:last-child,
+  .sidebar .nav-section__label,
+  .sidebar .nav-item span,
+  .sidebar .nav-item i,
+  .sidebar .sidebar__toggle span { display: none; }
+  .sidebar .brand { justify-content: center; }
+  .sidebar .nav-item { justify-content: center; padding: 10px; }
+  .app-main { width: calc(100% - 72px); margin-left: 72px; }
+  .content { padding: 24px 18px 48px; }
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+  .global-search { width: auto; min-width: 150px; flex: 1; }
+
+  /* Grades desenhadas para telas largas: colapsam para pilha única. */
+  .dashboard-grid, .split-layout, .graph-layout, .terraform-layout,
+  .k8s-grid, .capacity-grid { grid-template-columns: 1fr; }
+  .kanban { grid-template-columns: repeat(2, 1fr); }
+
+  /* Linhas flex densas: sem wrap elas empurram o layout além do viewport. */
+  :root .panel__header, :root .panel-header-actions, :root .panel__actions,
+  :root .graph-toolbar, :root .form-actions, :root .donut-pair,
+  :root .status-banner, :root .status-banner__chips, :root .tab-strip,
+  :root .page-header, :root .page-header__actions,
+  :root .logs-toolbar, :root .board-toolbar, :root .table-toolbar, :root .matrix-toolbar,
+  :root .compliance-toolbar, :root .runbook-toolbar, :root .runbook-toolbar-row,
+  :root .tf-diff-toolbar, :root .vuln-compare-toolbar, :root .settings-row,
+  :root .week-picker, :root .team-capacity__info { flex-wrap: wrap; }
+  /* flex-shrink:0 + min-width auto impedem o item de encolher, estourando o container. */
+  :root .panel-header-actions { flex-shrink: 1; min-width: 0; }
+  /* Com o banner em wrap, os chips ganham a linha inteira; sem isto o `margin-left: auto`
+     original continuaria empurrando-os para fora. */
+  :root .status-banner__chips { margin-left: 0; }
+  :root .week-picker span { min-width: 0; }
+  /* Controles com largura fixa são a causa mais comum de estouro. */
+  :root select, :root input, :root .search-input, :root .global-search { max-width: 100%; min-width: 0; }
+
+  /* Rede de segurança da 1.4.10: conteúdo denso remanescente (tabelas largas, grafos SVG,
+     gráficos comparativos) rola DENTRO do próprio painel — o que a norma permite por exigir
+     layout bidimensional — em vez de rolar o documento. Sem isto, cada painel novo com
+     conteúdo largo reintroduz o scroll horizontal global. */
+  :root .panel { overflow-x: auto; }
+  :root .content > * { min-width: 0; }
+}
+
+/* ── Nível 2 (≤760px): pilha única ───────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .kanban, .form-grid, .traffic-kpis, .node-grid { grid-template-columns: 1fr; }
+  .metric-grid { grid-template-columns: 1fr; }
+  .span-2 { grid-column: auto; }
+  /* O kanban tem colunas de 600px de altura mínima; em telas estreitas vira scroll infinito. */
+  .kanban-column { min-height: 0; }
+
+  .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+  .topbar__right { flex-wrap: wrap; gap: 8px; }
+  /* A borda divisória vira ruído quando as linhas quebram. */
+  .live-status { padding-right: 0; border-right: 0; }
+  /* A busca ganha a linha inteira: comprimida na mesma linha que os ícones, o placeholder
+     quebrava em 3 linhas dentro de um botão de 36px e colidia com o status ao lado. */
+  :root .global-search { flex: 1 0 100%; }
+  :root .global-search span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* O atalho ⌘K não se aplica em toque e só rouba espaço. */
+  :root .global-search kbd { display: none; }
+  /* "Sistemas operacionais" já é comunicado pelo OnlineStatusBanner e pelo centro de
+     notificações; em telas estreitas o rótulo duplicado não paga o espaço que ocupa. */
+  :root .live-status { display: none; }
+  .content { padding: 18px 12px 40px; }
+  .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .page-header__actions { flex-wrap: wrap; }
+  h1 { font-size: 23px; }
+
+  /* Layouts com colunas de largura fixa em px não cabem em 320px menos a sidebar. */
+  :root .runbook-layout { grid-template-columns: 1fr; }
+  :root .content [class*="-grid"] { grid-template-columns: 1fr; }
+  :root .content [class*="__row"], :root .content [class*="-row"] { flex-wrap: wrap; }
+  /* Itens de grid têm min-width auto e não encolhem abaixo do min-content: 4 colunas de KPI
+     não cabem, duas mantêm os números legíveis. */
+  :root .asset-summary { grid-template-columns: repeat(2, 1fr); }
+  :root .asset-summary > div:nth-child(2) { border-right: 0; }
+}
+
+/* Qualquer conteúdo que exija layout bidimensional rola no próprio container, nunca no body. */
+.graph-scroll { overflow-x: auto; }
