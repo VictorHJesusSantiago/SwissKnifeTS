@@ -12,6 +12,7 @@ import { manifestTemplates, namespaceManifestSamples, seedNamespaceEvents, type 
 import { NON_PROD_TTL_DAYS, RENEWAL_EXTENSION_DAYS, namespaceCreatedAt, namespaceReleases } from '../data/namespacesExtra3'
 import '../styles/namespaces-extra.css'
 import '../styles/namespaces-extra3.css'
+import { toggleInSet } from '../utils/collections'
 import { classNames } from '../utils/format'
 
 type Namespace={name:string;team:string;environment:string;cpu:string;memory:string;status:string;created:string;quota:{cpuUsedPct:number;memUsedPct:number;storageUsedPct:number};budget?:number}
@@ -53,7 +54,7 @@ function validateYaml(text: string): { ok: boolean; message: string } {
     const trimmed = line.trim()
     if (trimmed === '---') continue
     if (trimmed.startsWith('- ')) continue
-    if (!/^[A-Za-z0-9_.\-]+:(\s.*)?$/.test(trimmed)) {
+    if (!/^[A-Za-z0-9_.-]+:(\s.*)?$/.test(trimmed)) {
       return { ok: false, message: `Linha ${i + 1}: chave mal formada, esperado "chave: valor" → "${trimmed}"` }
     }
   }
@@ -116,7 +117,7 @@ export default function NamespacesPage(){
 
  // --- item 8: release history panel ---
  const [expandedReleases,setExpandedReleases]=useState<Set<string>>(new Set())
- const toggleReleases=(name:string)=>setExpandedReleases(prev=>{const next=new Set(prev);next.has(name)?next.delete(name):next.add(name);return next})
+ const toggleReleases=(name:string)=>setExpandedReleases(prev=>toggleInSet(prev,name))
 
  const renewNamespace=(ns:Namespace)=>{
   setRenewals(prev=>({...prev,[ns.name]:(prev[ns.name]||0)+RENEWAL_EXTENSION_DAYS}))
@@ -138,7 +139,7 @@ export default function NamespacesPage(){
   setEvents(prev=>({...prev,[name]:[{...event,id:`e${Date.now()}${Math.random().toString(36).slice(2,5)}`,time:'Agora'},...(prev[name]||[])]}))
  }
 
- const toggleEvents=(name:string)=>setExpandedEvents(prev=>{const next=new Set(prev);next.has(name)?next.delete(name):next.add(name);return next})
+ const toggleEvents=(name:string)=>setExpandedEvents(prev=>toggleInSet(prev,name))
 
  const openYaml = (ns: Namespace) => { setYamlTarget(ns); setYamlText(manifestFor(ns)); setTemplateId(''); logAction(t('namespaces.audit.manifestOpened'), ns.name) }
  const validation = useMemo(()=> yamlTarget ? validateYaml(yamlText) : null, [yamlTarget, yamlText])

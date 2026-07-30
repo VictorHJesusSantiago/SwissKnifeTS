@@ -13,7 +13,8 @@ import '../styles/network-extra.css'
 import '../styles/network-extra3.css'
 import { useI18n } from '../i18n/I18nContext'
 import type { GraphNode, Severity } from '../types'
-import { blastRadius, detectCycle } from '../utils/graphAnalysis'
+import { toggleInSet } from '../utils/collections'
+import { blastRadius, detectCycle, linkEndId } from '../utils/graphAnalysis'
 
 const nodes: GraphNode[] = [{id:'Internet',group:'edge',health:'healthy'},{id:'WAF',group:'edge',health:'healthy'},{id:'LB-Prod',group:'edge',health:'healthy'},{id:'VPC-App',group:'core',health:'healthy'},{id:'VPC-Data',group:'core',health:'warning'},{id:'NAT-01',group:'edge',health:'healthy'},{id:'DB-Primary',group:'data',health:'warning'},{id:'Redis',group:'data',health:'healthy'},{id:'VPN',group:'edge',health:'healthy'}]
 const baseLinks=[{source:'Internet',target:'WAF',value:90},{source:'WAF',target:'LB-Prod',value:85},{source:'LB-Prod',target:'VPC-App',value:75},{source:'VPC-App',target:'VPC-Data',value:60},{source:'VPC-Data',target:'DB-Primary',value:70},{source:'VPC-Data',target:'Redis',value:45},{source:'VPC-App',target:'NAT-01',value:35},{source:'VPN',target:'VPC-App',value:25}]
@@ -32,8 +33,8 @@ function bfsPath(from: string, to: string): string[] {
  const adjacency = new Map<string, string[]>()
  nodes.forEach(n=>adjacency.set(n.id,[]))
  links.forEach(l=>{
-  const s = typeof l.source==='string'?l.source:(l.source as any).id
-  const t = typeof l.target==='string'?l.target:(l.target as any).id
+  const s = endIdOf(l.source)
+  const t = endIdOf(l.target)
   adjacency.get(s)?.push(t)
   adjacency.get(t)?.push(s)
  })
@@ -84,7 +85,7 @@ function uptimeTone(pct: number): Severity {
  return 'critical'
 }
 
-const endIdOf = (v: string | { id: string }) => typeof v === 'string' ? v : v.id
+const endIdOf = linkEndId
 
 /** Item 4: nodes with many transitive dependents (blast radius) but at most one incident
  * link are flagged as single-point-of-failure risks (no redundant path in/out). */
@@ -92,7 +93,7 @@ function computeSpof(allNodes: GraphNode[], allLinks: typeof links): Set<string>
  const spof = new Set<string>()
  allNodes.forEach(n => {
   const dependents = blastRadius(n.id, allLinks).size
-  const incident = allLinks.filter(l => endIdOf(l.source as any) === n.id || endIdOf(l.target as any) === n.id).length
+  const incident = allLinks.filter(l => endIdOf(l.source) === n.id || endIdOf(l.target) === n.id).length
   if (dependents >= 2 && incident <= 1) spof.add(n.id)
  })
  return spof
@@ -192,7 +193,7 @@ export default function NetworkPage(){
   logAction('Rede: trace de pacote simulado',TRACE_PATH.join(' → '))
  }
 
- const toggleGroup=(g:string)=>setHiddenGroups(prev=>{const next=new Set(prev);next.has(g)?next.delete(g):next.add(g);return next})
+ const toggleGroup=(g:string)=>setHiddenGroups(prev=>toggleInSet(prev,g))
 
  const exportImage=()=>{
   graphRef.current?.exportPng('topologia-rede.png')
