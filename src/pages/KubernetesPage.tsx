@@ -1,5 +1,5 @@
 import { Activity, AlertOctagon, Box, CheckCircle2, ChevronDown, ChevronUp, Cpu, Minus, MoreHorizontal, Plus, Power, RefreshCcw, RotateCw, Server, ShieldOff, Star, Users, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { BarChart } from '../components/charts/BarChart'
 import { DonutChart } from '../components/charts/DonutChart'
 import { KubeTerminal } from '../components/kubernetes/KubeTerminal'
