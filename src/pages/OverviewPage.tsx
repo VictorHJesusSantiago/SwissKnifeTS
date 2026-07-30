@@ -208,7 +208,6 @@ export default function OverviewPage({ onNavigate = () => undefined }: { onNavig
       document.removeEventListener('fullscreenchange', onFsChange)
       window.removeEventListener('keydown', onKey)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kiosk])
 
   useEffect(() => () => { if (kioskTimer.current) window.clearInterval(kioskTimer.current) }, [])
