@@ -21,6 +21,7 @@ import { IdleLockOverlay } from './components/layout/IdleLockOverlay'
 import { OnlineStatusBanner } from './components/layout/OnlineStatusBanner'
 import { GlobalUndoProvider } from './context/GlobalUndoContext'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { prefersReducedMotion } from './hooks/usePrefersReducedMotion'
 import { APP_VERSION } from './data/changelog'
 import type { ModuleId } from './types'
 
@@ -80,7 +81,10 @@ function ShellInner() {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm') { demo.active ? demo.stop() : demo.start() }
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm') {
+        if (demo.active) demo.stop()
+        else demo.start()
+      }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
@@ -89,7 +93,8 @@ function ShellInner() {
   const navigate = (id: ModuleId) => {
     window.location.hash = `/${id}`
     setActive(id)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // O scroll suave é movimento de tela cheia — o pior caso para sensibilidade vestibular.
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
 
   const Page = pages[active]
