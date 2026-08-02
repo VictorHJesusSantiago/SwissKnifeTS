@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import type { Role } from './RoleContext'
 
@@ -25,8 +25,11 @@ const Ctx = createContext<CurrentUserCtx | null>(null)
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useLocalStorage('opsphere-current-user', mockUsers[0].id)
-  const user = mockUsers.find(u => u.id === userId) ?? mockUsers[0]
-  return <Ctx.Provider value={{ user, switchUser: setUserId }}>{children}</Ctx.Provider>
+  const value = useMemo<CurrentUserCtx>(() => ({
+    user: mockUsers.find(u => u.id === userId) ?? mockUsers[0],
+    switchUser: setUserId,
+  }), [userId, setUserId])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export function useCurrentUser() {
