@@ -18,13 +18,15 @@ import { cveCatalog, remediationChecklistItems } from '../data/vulnerabilitiesEx
 import { useI18n } from '../i18n/I18nContext'
 import { escapeHtml, openInNewTab } from '../utils/html'
 import { getSeed, mulberry32 } from '../utils/seed'
+import { nextSort } from '../utils/tableQuery'
+import { ALL_SEVERITIES, SEVERITY_RANK, selectVisibleVulnerabilities, type VulnerabilityFilter, type VulnerabilitySortKey } from '../utils/vulnerabilityQuery'
 import type { Vulnerability } from '../types'
 import '../styles/vulnerabilities-extra.css'
 import '../styles/vulnerabilities-extra2.css'
 import '../styles/vulnerabilities-extra3.css'
 
-type SortKey='cvss'|'severity'|'due'
-const severityRank:Record<Vulnerability['severity'],number>={'Crítica':4,'Alta':3,'Média':2,'Baixa':1}
+type SortKey=VulnerabilitySortKey
+const severityRank=SEVERITY_RANK
 const NOW = new Date('2026-07-07T12:00:00')
 /** Janela em que a blob URL do relatório continua válida para a aba recém-aberta. */
 const REPORT_URL_TTL_MS = 10_000
@@ -83,7 +85,10 @@ export default function VulnerabilitiesPage(){
  const { canEdit } = useRole()
  const { logAction } = useAudit()
  const { addNotification } = useNotifications()
- const [items,setItems]=useState(initial),[query,setQuery]=useState(''),[severity,setSeverity]=useState('Todas')
+ const [items,setItems]=useState(initial),[query,setQuery]=useState('')
+ // Tipado com a união do domínio (e não `string`): o seletor só pode produzir estes valores e
+ // um erro de digitação num `<option>` passa a ser erro de compilação.
+ const [severity,setSeverity]=useState<VulnerabilityFilter['severity']>(ALL_SEVERITIES)
  const [selected,setSelected]=useState<string[]>([])
  const [sort,setSort]=useState<{key:SortKey;dir:1|-1}|null>(null)
  const [detail,setDetail]=useState<Vulnerability|null>(null)
@@ -145,22 +150,14 @@ export default function VulnerabilitiesPage(){
   return result
  }, [items])
 
- const visible=useMemo(()=>{
-  const filtered=items.filter(v=>(severity==='Todas'||v.severity===severity)&&(`${v.cve} ${v.package} ${v.asset}`).toLowerCase().includes(query.toLowerCase()))
-  if(!sort)return filtered
-  const {key,dir}=sort
-  return [...filtered].sort((a,b)=>{
-   const av=key==='severity'?severityRank[a.severity]:key==='cvss'?a.cvss:a.due
-   const bv=key==='severity'?severityRank[b.severity]:key==='cvss'?b.cvss:b.due
-   if(av<bv)return -1*dir
-   if(av>bv)return 1*dir
-   return 0
-  })
- },[items,query,severity,sort])
+ const visible=useMemo(
+  ()=>selectVisibleVulnerabilities(items,{query,severity},sort),
+  [items,query,severity,sort],
+ )
 
  const resolve=(id:string)=>setItems(v=>v.map(i=>i.id===id?{...i,status:'Resolvida' as Vulnerability['status']}:i))
  const accept=(id:string)=>setItems(v=>v.map(i=>i.id===id?{...i,status:'Aceita' as Vulnerability['status']}:i))
- const toggleSort=(key:SortKey)=>setSort(s=>s?.key===key?(s.dir===1?{key,dir:-1}:null):{key,dir:1})
+ const toggleSort=(key:SortKey)=>setSort(s=>nextSort(s,key))
  const toggleSelect=(id:string)=>setSelected(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id])
  const toggleSelectAll=()=>setSelected(s=>s.length===visible.length?[]:visible.map(v=>v.id))
  const resolveSelected=()=>{setItems(v=>v.map(i=>selected.includes(i.id)?{...i,status:'Resolvida' as Vulnerability['status']}:i));setSelected([])}
@@ -338,7 +335,7 @@ export default function VulnerabilitiesPage(){
   <button className={tab==='age'?'is-active':''} onClick={()=>setTab('age')}><Hourglass size={13}/> {t('vulnerabilities.tab.age')}</button>
  </div>
 
- {tab==='table' && <section className="panel table-panel"><div className="table-toolbar"><label className="search-input"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('vulnerabilities.searchPlaceholder')}/></label><Filter size={16}/><select value={severity} onChange={e=>setSeverity(e.target.value)}><option>Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
+ {tab==='table' && <section className="panel table-panel"><div className="table-toolbar"><label className="search-input"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('vulnerabilities.searchPlaceholder')}/></label><Filter size={16}/><select value={severity} onChange={e=>setSeverity(e.target.value as VulnerabilityFilter['severity'])}><option>Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
  {selected.length>0&&<div className="bulk-bar"><span>{selected.length} {t('vulnerabilities.selectedCount')}</span><button className="button button--tiny" disabled={!canEdit} title={!canEdit ? 'Ação bloqueada no modo visualizador' : undefined} onClick={resolveSelected}><CheckCircle2 size={13}/> {t('vulnerabilities.resolveSelected')}</button><button className="button button--tiny" disabled={!canEdit} title={!canEdit ? 'Ação bloqueada no modo visualizador' : undefined} onClick={patchSelected}><ShieldCheck size={13}/> {t('vulnerabilities.bulk.patchAll')}</button><button className="button button--tiny" onClick={()=>setSelected([])}>{t('vulnerabilities.clearSelection')}</button></div>}
  <div className="vuln-table data-table"><div className="data-table__head"><span><input type="checkbox" className="vuln-checkbox" checked={selected.length>0&&selected.length===visible.length} onChange={toggleSelectAll}/> {t('vulnerabilities.table.vulnerability')}</span><span>{t('vulnerabilities.table.asset')}</span><span className="sortable-head" onClick={()=>toggleSort('severity')}>{t('vulnerabilities.table.severity')} {sort?.key==='severity'?(sort.dir===1?'▲':'▼'):''}</span><span className="sortable-head" onClick={()=>toggleSort('cvss')}>{t('vulnerabilities.table.cvss')} {sort?.key==='cvss'?(sort.dir===1?'▲':'▼'):''}</span><span>{t('vulnerabilities.table.status')}</span><span className="sortable-head" onClick={()=>toggleSort('due')}>{t('vulnerabilities.table.sla')} {sort?.key==='due'?(sort.dir===1?'▲':'▼'):''}</span><span/></div>
  {visible.map(v=><div className="data-table__row" key={v.id}>

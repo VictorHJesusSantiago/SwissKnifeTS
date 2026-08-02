@@ -294,7 +294,15 @@ export default function PipelinesPage() {
   }
 
   // --- Cron (item 13) ---
-  useEffect(() => { setCronDraft(selected ? (cronMap[selected.id] ?? '') : '') }, [selected?.id])
+  // O rascunho é recarregado só quando MUDA o pipeline selecionado. `cronMap` é lido por ref de
+  // propósito: incluí-lo nas dependências faria a sincronia entre abas (BroadcastChannel do
+  // useLocalStorage) sobrescrever o que o usuário está digitando neste momento.
+  const cronMapRef = useRef(cronMap)
+  cronMapRef.current = cronMap
+  const selectedId = selected?.id
+  useEffect(() => {
+    setCronDraft(selectedId === undefined ? '' : (cronMapRef.current[selectedId] ?? ''))
+  }, [selectedId])
   const saveCron = () => {
     if (!selected) return
     setCronMap(prev => ({ ...prev, [selected.id]: cronDraft }))

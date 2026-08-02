@@ -118,6 +118,13 @@ function addDays(date: Date, n: number) {
   d.setDate(d.getDate() + n)
   return d
 }
+
+/** "Hoje" fixo (10/07/2026) — a app inteira assume julho de 2026 para que plantão, férias e SLA
+ * sejam determinísticos em testes e snapshots. Constante de módulo, não valor por render: como
+ * `Date` é referência, recriá-lo a cada render invalidaria memos que dependem dele. */
+const TODAY = new Date(2026, 6, 10)
+/** Dias de rodízio de plantão exibidos. */
+const ONCALL_ROTATION_DAYS = 14
 function isoDate(d: Date) {
   return d.toISOString().slice(0, 10)
 }
@@ -182,9 +189,8 @@ export default function CapacityPage() {
   ), [activeAllocation])
 
   // Item 5 — rodízio de plantão para os próximos 14 dias
-  const today = new Date(2026, 6, 10)
-  const oncallSchedule = useMemo(() => Array.from({ length: 14 }).map((_, i) => {
-    const date = addDays(today, i)
+  const oncallSchedule = useMemo(() => Array.from({ length: ONCALL_ROTATION_DAYS }).map((_, i) => {
+    const date = addDays(TODAY, i)
     const person = onCallRoster[i % onCallRoster.length]
     return { date, person, isToday: i === 0 }
   }), [])
@@ -202,8 +208,8 @@ export default function CapacityPage() {
   }, [])
 
   // Item 10 — simulação de férias coletivas
-  const vacationStart = today
-  const vacationEnd = addDays(today, 6)
+  const vacationStart = TODAY
+  const vacationEnd = addDays(TODAY, 6)
   // Item 1 — custo por pessoa (taxa/hora editável x alocação x horas do sprint)
   const [hourlyRates, setHourlyRates] = useLocalStorage<Record<string, number>>('opsphere-capacity-rates', defaultHourlyRates)
   const costRows = useMemo(() => activeAllocation.map(p => {

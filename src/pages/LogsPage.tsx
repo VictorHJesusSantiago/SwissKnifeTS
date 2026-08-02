@@ -100,7 +100,9 @@ export default function LogsPage() {
       }
     }, 2000)
     return () => clearInterval(interval)
-  }, [live, alertRules])
+    // `addNotification` é estável (useCallback no NotificationContext), então incluí-lo aqui não
+    // reinicia o intervalo a cada render — antes da memoização do provider, reiniciaria.
+  }, [live, alertRules, addNotification])
 
   const filtered = useMemo(() => logList.filter(log =>
     (level === 'TODOS' || log.level === level) &&
