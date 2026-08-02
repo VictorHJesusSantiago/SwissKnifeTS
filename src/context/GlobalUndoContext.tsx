@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useNotifications } from './NotificationContext'
 
 interface UndoableAction {
@@ -13,14 +13,17 @@ interface GlobalUndoCtx {
 
 const Ctx = createContext<GlobalUndoCtx | null>(null)
 
+/** Profundidade máxima da pilha de undo global; as ações mais antigas são descartadas. */
+const MAX_UNDO_DEPTH = 50
+
 export function GlobalUndoProvider({ children }: { children: ReactNode }) {
   const stack = useRef<UndoableAction[]>([])
   const { addNotification } = useNotifications()
 
-  const registerUndo = (label: string, undo: () => void) => {
+  const registerUndo = useCallback((label: string, undo: () => void) => {
     stack.current.push({ id: `u${Date.now()}${Math.random().toString(36).slice(2, 5)}`, label, undo })
-    if (stack.current.length > 50) stack.current.shift()
-  }
+    if (stack.current.length > MAX_UNDO_DEPTH) stack.current.shift()
+  }, [])
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -40,7 +43,8 @@ export function GlobalUndoProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handler)
   }, [addNotification])
 
-  return <Ctx.Provider value={{ registerUndo }}>{children}</Ctx.Provider>
+  const value = useMemo<GlobalUndoCtx>(() => ({ registerUndo }), [registerUndo])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export function useGlobalUndo() {
