@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 
 export type AccentColor = 'teal' | 'blue' | 'violet' | 'amber' | 'rose'
@@ -68,18 +68,37 @@ export function UIPrefsProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handler)
   }, [setPresentationMode])
 
-  return <Ctx.Provider value={{
-    highContrast, toggleHighContrast: () => setHighContrast(v => !v),
-    presentationMode, togglePresentationMode: () => setPresentationMode(v => !v),
-    readingMode, toggleReadingMode: () => setReadingMode(v => !v),
+  // Os setters do useLocalStorage são estáveis (vêm do useState), então cada toggle só precisa
+  // ser criado uma vez. Sem isto, os 10 toggles eram funções novas a cada render e o value do
+  // contexto mudava sempre — invalidando todos os consumidores de preferências de UI.
+  const toggleHighContrast = useCallback(() => setHighContrast(v => !v), [setHighContrast])
+  const togglePresentationMode = useCallback(() => setPresentationMode(v => !v), [setPresentationMode])
+  const toggleReadingMode = useCallback(() => setReadingMode(v => !v), [setReadingMode])
+  const toggleKeyboardOnly = useCallback(() => setKeyboardOnly(v => !v), [setKeyboardOnly])
+  const toggleVerbose = useCallback(() => setVerbose(v => !v), [setVerbose])
+  const toggleSound = useCallback(() => setSoundEnabled(v => !v), [setSoundEnabled])
+  const toggleAnonymize = useCallback(() => setAnonymizeMode(v => !v), [setAnonymizeMode])
+  const toggleWatermark = useCallback(() => setWatermarkEnabled(v => !v), [setWatermarkEnabled])
+
+  const value = useMemo<UIPrefsCtx>(() => ({
+    highContrast, toggleHighContrast,
+    presentationMode, togglePresentationMode,
+    readingMode, toggleReadingMode,
     uiScale, setUiScale,
     accentColor, setAccentColor,
-    keyboardOnly, toggleKeyboardOnly: () => setKeyboardOnly(v => !v),
-    verbose, toggleVerbose: () => setVerbose(v => !v),
-    soundEnabled, toggleSound: () => setSoundEnabled(v => !v),
-    anonymizeMode, toggleAnonymize: () => setAnonymizeMode(v => !v),
-    watermarkEnabled, toggleWatermark: () => setWatermarkEnabled(v => !v),
-  }}>{children}</Ctx.Provider>
+    keyboardOnly, toggleKeyboardOnly,
+    verbose, toggleVerbose,
+    soundEnabled, toggleSound,
+    anonymizeMode, toggleAnonymize,
+    watermarkEnabled, toggleWatermark,
+  }), [
+    highContrast, toggleHighContrast, presentationMode, togglePresentationMode,
+    readingMode, toggleReadingMode, uiScale, setUiScale, accentColor, setAccentColor,
+    keyboardOnly, toggleKeyboardOnly, verbose, toggleVerbose, soundEnabled, toggleSound,
+    anonymizeMode, toggleAnonymize, watermarkEnabled, toggleWatermark,
+  ])
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export function useUIPrefs() {

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 
 export type Role = 'admin' | 'viewer'
@@ -13,7 +13,8 @@ const Ctx = createContext<RoleCtx | null>(null)
 
 export function RoleProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useLocalStorage<Role>('opsphere-role', 'admin')
-  return <Ctx.Provider value={{ role, setRole, canEdit: role === 'admin' }}>{children}</Ctx.Provider>
+  const value = useMemo<RoleCtx>(() => ({ role, setRole, canEdit: role === 'admin' }), [role, setRole])
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export function useRole() {

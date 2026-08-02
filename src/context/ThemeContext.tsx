@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 
 type Theme = 'dark' | 'light'
@@ -22,9 +22,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute('data-density', density)
   }, [theme, density])
 
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
+  const toggleTheme = useCallback(() => setTheme(t => t === 'dark' ? 'light' : 'dark'), [setTheme])
 
-  return <Ctx.Provider value={{ theme, toggleTheme, density, setDensity }}>{children}</Ctx.Provider>
+  // Sem useMemo o objeto é novo a cada render deste provider, e como ele é o mais externo da
+  // pilha de ~14 providers em App.tsx, todo consumidor de tema re-renderiza junto.
+  const value = useMemo<ThemeCtx>(() => ({ theme, toggleTheme, density, setDensity }), [theme, toggleTheme, density, setDensity])
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
 export function useTheme() {
