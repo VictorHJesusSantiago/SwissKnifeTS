@@ -81,38 +81,29 @@ export default function TicketsPage() {
   const [attachments, setAttachments] = useLocalStorage<Record<string, AttachmentMeta[]>>('opsphere-ticket-attachments', {})
   const [savedViews, setSavedViews] = useLocalStorage<SavedView[]>('opsphere-ticket-views', [])
 
-  // --- 13. Round-robin auto-atribuição ---
   const [roundRobinIndex, setRoundRobinIndex] = useLocalStorage<number>('opsphere-tickets-round-robin-index', 0)
   const assignableOptions = assigneeOptions.filter(name => name !== 'Não atribuído')
 
-  // --- 14. Dependências entre tickets ---
   const [dependencies, setDependencies] = useLocalStorage<Record<string, string>>('opsphere-ticket-dependencies', {})
 
-  // --- 15. Checklist ---
   const [checklists, setChecklists] = useLocalStorage<Record<string, ChecklistItem[]>>('opsphere-ticket-checklists', {})
   const [checklistDraft, setChecklistDraft] = useState('')
 
-  // --- 17. Story points ---
   const [storyPoints, setStoryPoints] = useLocalStorage<Record<string, number>>('opsphere-ticket-points', {})
 
-  // --- 19. Reações em comentários ---
   const [reactions, setReactions] = useLocalStorage<Record<string, Record<string, number>>>('opsphere-ticket-comment-reactions', {})
 
-  // --- Votos de priorização ("concordo com a prioridade") ---
   const [votes, setVotes] = useLocalStorage<Record<string, number>>('opsphere-ticket-votes', {})
   const [votedByMe, setVotedByMe] = useLocalStorage<Record<string, boolean>>('opsphere-ticket-voted-by-me', {})
   const [sortByVotes, setSortByVotes] = useState(false)
 
-  // --- Pós-mortem automático ---
   const [postmortems, setPostmortems] = useLocalStorage<Record<string, PostmortemDraft>>('opsphere-ticket-postmortems', {})
   const [showPostmortem, setShowPostmortem] = useState(false)
 
-  // --- Histograma de idade por coluna ---
   const [showAgeHistogram, setShowAgeHistogram] = useState(false)
 
   const { registerUndo } = useGlobalUndo()
 
-  // --- 16. Modo lista ---
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban')
   const [sortColumn, setSortColumn] = useState<'id' | 'priority' | 'status' | 'assignee' | 'age'>('id')
   const [sortDir, setSortDir] = useState<1 | -1>(1)
@@ -164,7 +155,6 @@ export default function TicketsPage() {
     setForm({ title: template.title, priority: template.priority, assignee: '', tags: template.tags })
   }
 
-  // --- 11. Detecção de duplicados ao digitar título ---
   const handleTitleChange = (value: string) => {
     setForm({ ...form, title: value })
     setDuplicateCandidates(value.trim().length > 3 ? findDuplicateCandidates(value, tickets) : [])
@@ -184,7 +174,6 @@ export default function TicketsPage() {
     logAction('Ticket criado', `${id} · ${form.title}`)
     addNotification('Ticket criado', `${id} foi adicionado ao backlog e atribuído a ${assignee}.`, 'info')
 
-    // --- Detecção de tickets recorrentes: ticket "Concluído" com título muito similar ---
     const closedMatches = findDuplicateCandidates(form.title, tickets.filter(tk => tk.status === 'Concluído'))
     if (closedMatches.length > 0) {
       const match = closedMatches[0]
@@ -251,7 +240,6 @@ export default function TicketsPage() {
 
   const formatSize = (bytes: number) => bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 
-  // --- 12. Métricas de time-to-resolution por prioridade ---
   const ttrByPriority = useMemo(() => {
     const priorities: Ticket['priority'][] = ['P0', 'P1', 'P2', 'P3']
     return priorities.map(priority => {
@@ -261,13 +249,10 @@ export default function TicketsPage() {
     })
   }, [tickets])
 
-  // --- 17. Pontos restantes por coluna ---
   const columnPoints = (column: Ticket['status']) => visible.filter(tk => tk.status === column).reduce((sum, tk) => sum + (storyPoints[tk.id] || 0), 0)
 
-  // --- 18. Ticket "esquecido" ---
   const isStale = (ticket: Ticket) => parseAgeToHours(ticket.age) > STALE_THRESHOLD_HOURS && (comments[ticket.id] || []).length === 0
 
-  // --- Votos de priorização ---
   const toggleVote = (ticket: Ticket, event: MouseEvent) => {
     event.stopPropagation()
     const alreadyVoted = !!votedByMe[ticket.id]
@@ -279,7 +264,6 @@ export default function TicketsPage() {
     })
   }
 
-  // --- Pós-mortem automático ---
   const currentPostmortem: PostmortemDraft = (detailId && postmortems[detailId]) || { causaRaiz: '', acaoCorretiva: '' }
   const updatePostmortem = (patch: Partial<PostmortemDraft>) => {
     if (!detailId) return
@@ -299,14 +283,12 @@ export default function TicketsPage() {
     logAction('Pós-mortem gerado', `${detailTicket.id} · pós-mortem baixado`)
   }
 
-  // --- Histograma de idade por coluna ---
   const ageHistogramByColumn = useMemo(() => columns.map(column => {
     const counts: Record<string, number> = { '0-4h': 0, '4-12h': 0, '12-24h': 0, '24h+': 0 }
     for (const ticket of tickets.filter(tk => tk.status === column)) counts[ageBucketFor(parseAgeToHours(ticket.age))]++
     return { column, data: ageBuckets.map(bucket => ({ label: bucket, value: counts[bucket] })) }
   }), [tickets])
 
-  // --- 15. Checklist helpers ---
   const addChecklistItem = () => {
     if (!detailId || !checklistDraft.trim()) return
     const item: ChecklistItem = { id: `chk${Date.now()}`, text: checklistDraft.trim(), done: false }
@@ -318,7 +300,6 @@ export default function TicketsPage() {
     setChecklists(map => ({ ...map, [detailId]: (map[detailId] || []).map(item => item.id === itemId ? { ...item, done: !item.done } : item) }))
   }
 
-  // --- 14. Dependências helpers ---
   const setBlockedBy = (blockerId: string) => {
     if (!detailId) return
     setDependencies(map => {

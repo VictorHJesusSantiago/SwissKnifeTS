@@ -36,7 +36,6 @@ const plan:PlanChange[]=[
 const planIcon:Record<PlanAction,string>={create:'+',update:'~',destroy:'-'}
 const planTone:Record<PlanAction,string>={create:'healthy',update:'warning',destroy:'critical'}
 
-// Tags customizadas persistidas por recurso.
 interface ResourceTagSet { environment: string; owner: string; criticality: string }
 
 function download(filename:string,content:string,type='application/json'){
@@ -47,7 +46,6 @@ function download(filename:string,content:string,type='application/json'){
  URL.revokeObjectURL(url)
 }
 
-// Gera um HCL simplificado a partir dos recursos do state mockado.
 function generateHcl(resources: Resource[]): string {
  return resources.map(r => {
   const attrs = Object.entries(r.attrs || {}).map(([k, v]) => `  ${k} = "${v}"`).join('\n')
@@ -56,8 +54,6 @@ function generateHcl(resources: Resource[]): string {
  }).join('\n\n')
 }
 
-// Camadas topológicas simples para o layout do grafo de dependências: recursos sem
-// dependências pendentes entram na camada atual, o restante avança para a próxima.
 function buildLayers(nodes: string[], edges: { from: string; to: string }[]): string[][] {
  const remaining = new Set(nodes)
  const layers: string[][] = []
@@ -89,14 +85,10 @@ export default function TerraformPage(){
  const { canEdit } = useRole()
  const { user } = useCurrentUser()
 
- // --- Detecção de drift: recursos com mudança "change"/"destroy" pendente no plan-a que já
- // deveriam ter sido aplicadas mas ainda divergem do state atual. ---
  const driftAddresses = useMemo(() => new Set(extraPlans[0].changes.filter(c => c.action !== 'add').map(c => c.address)), [])
 
- // --- Anotações livres por módulo (persistidas) ---
  const [annotations, setAnnotations] = useLocalStorage<Record<string, string>>('opsphere-terraform-annotations', {})
 
- // --- Tags customizadas por recurso (persistidas) + filtro ---
  const [resourceTags, setResourceTags] = useLocalStorage<Record<string, ResourceTagSet>>('opsphere-terraform-tags', {})
  const [tagFilter, setTagFilter] = useState('all')
  const allTagValues = useMemo(() => {
@@ -106,18 +98,15 @@ export default function TerraformPage(){
  }, [resourceTags])
  const [tagForm, setTagForm] = useState<ResourceTagSet>({ environment: '', owner: '', criticality: '' })
 
- // --- Destroy simulado (com dupla confirmação) ---
  const [destroyed, setDestroyed] = useLocalStorage<boolean>('opsphere-terraform-destroyed', false)
  const [destroyStep, setDestroyStep] = useState<0 | 1 | 2>(0)
  const [destroyConfirmText, setDestroyConfirmText] = useState('')
 
- // --- Sandbox: rascunho isolado de edição de atributos, não afeta o state oficial ---
  const [sandboxDrafts, setSandboxDrafts] = useLocalStorage<Record<string, Record<string, string>>>('opsphere-terraform-sandbox', {})
  const [sandboxOpen, setSandboxOpen] = useState(false)
  const [sandboxKey, setSandboxKey] = useState('')
  const [sandboxValue, setSandboxValue] = useState('')
 
- // --- Grafo: modo de visualização por custo ---
  const [graphMode, setGraphMode] = useState<'default' | 'cost'>('default')
 
  const q=query.trim().toLowerCase()
@@ -152,7 +141,6 @@ export default function TerraformPage(){
  const effectiveAttrs = { ...(selected.attrs||{id:'r-0d8f21a3',status:'available',tags:'environment=production'}), ...(sandboxDraft||{}) }
  const fullRepresentation=JSON.stringify({address:selected.id,mode:'managed',type:selected.type,provider:selected.provider,values:effectiveAttrs},null,2)
 
- // --- Diff visual entre dois plans mockados ---
  const [planAId, setPlanAId] = useState(extraPlans[0].id)
  const [planBId, setPlanBId] = useState(extraPlans[1].id)
  const planA = extraPlans.find(p => p.id === planAId)!
@@ -164,7 +152,6 @@ export default function TerraformPage(){
   return Array.from(map.entries()).map(([address, v]) => ({ address, ...v }))
  }, [planA, planB])
 
- // --- Grafo de dependências ---
  const layers = useMemo(() => buildLayers(dependencyNodes, dependencyEdges), [])
  const [selectedNode, setSelectedNode] = useState<string | null>(dependencyNodes[0])
  const nodePos = useMemo(() => {
@@ -182,11 +169,9 @@ export default function TerraformPage(){
   dependencyEdges.forEach(e => { if (e.from === selectedNode) set.add(e.to); if (e.to === selectedNode) set.add(e.from) })
   return set
  }, [selectedNode])
- // Custo por nó do grafo (derivado do tipo do recurso, "aws_vpc.main" -> "aws_vpc") e percentual do total.
  const graphCostTotal = useMemo(() => dependencyNodes.reduce((sum, n) => sum + (monthlyCostByType[n.split('.')[0]] ?? 0), 0), [])
  const nodeCostPct = (n: string) => graphCostTotal > 0 ? (monthlyCostByType[n.split('.')[0]] ?? 0) / graphCostTotal : 0
 
- // --- Histórico de applies com rollback simulado (persistido em localStorage) ---
  const [applies, setApplies] = useLocalStorage<ApplyEvent[]>('opsphere-terraform-applies', initialApplies)
  const rollback = (id: string) => {
   const target = applies.find(a => a.id === id)
@@ -197,11 +182,9 @@ export default function TerraformPage(){
   logAction(t('terraform.audit.rollback'), `Reverteu o apply ${id}: ${target.summary}`)
  }
 
- // --- Estimativa de custo mockado por recurso ---
  const costRows = flatResources.map(r => ({ ...r, cost: monthlyCostByType[r.type] ?? 0 }))
  const totalCost = costRows.reduce((sum, r) => sum + r.cost, 0)
 
- // --- Simulação de state lock: outro usuário mock ("Ana Lima") supostamente aplicando mudanças ---
  const [lockModalOpen, setLockModalOpen] = useState(false)
  const [applyLocked, setApplyLocked] = useState(false)
  const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -221,7 +204,6 @@ export default function TerraformPage(){
   addNotification(t('terraform.lock.forceNotifyTitle'), t('terraform.lock.forceLogged'), 'critical')
  }
 
- // --- Simulação de destroy total ---
  const confirmDestroyStep2 = () => {
   if (destroyConfirmText.trim().toUpperCase() !== 'DESTROY') return
   setDestroyed(true)
@@ -232,13 +214,11 @@ export default function TerraformPage(){
   setDestroyStep(0); setDestroyConfirmText('')
  }
 
- // --- Tags customizadas ---
  const saveTags = () => {
   setResourceTags(map => ({ ...map, [selected.id]: tagForm }))
   logAction('terraform.tags.save', `Tags atualizadas para ${selected.id}: ${JSON.stringify(tagForm)}`)
  }
 
- // --- Sandbox: aplicar/descartar rascunho ---
  const applySandbox = () => {
   if (!sandboxKey.trim()) return
   setSandboxDrafts(map => ({ ...map, [selected.id]: { ...(map[selected.id]||{}), [sandboxKey.trim()]: sandboxValue } }))

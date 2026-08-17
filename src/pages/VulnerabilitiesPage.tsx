@@ -41,28 +41,20 @@ function download(filename:string,content:string,type='text/csv'){
 
 type ExtraTab = 'table' | 'matrix' | 'timeline' | 'compliance' | 'byPackage' | 'posture' | 'compare' | 'catalog' | 'age'
 
-// Normaliza um nome para comparação aproximada (minúsculas, sem acentos/hífens/espaços extras).
 function normalize(s: string): string {
  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '')
 }
 
-// Correspondência aproximada por substring nos dois sentidos entre o `asset` da vulnerabilidade
-// e o nome do ativo/serviço.
 function fuzzyMatch(a: string, b: string): boolean {
  const na = normalize(a), nb = normalize(b)
  if (!na || !nb) return false
  return na.includes(nb) || nb.includes(na)
 }
 
-// Impacto (eixo Y, 1-5): derivado diretamente do score CVSS (0-10), que já reflete a
-// severidade técnica do impacto de exploração.
 function impactFromCvss(cvss: number): number {
  return Math.min(5, Math.max(1, Math.ceil(cvss / 2)))
 }
 
-// Probabilidade (eixo X, 1-5): não há campo de "exploitability" explícito no mock, então
-// usamos a severidade como base (vulnerabilidades críticas/altas tendem a ter exploits públicos
-// mais acessíveis) e damos um pequeno ajuste conforme o próprio CVSS dentro da faixa da severidade.
 function probabilityFromVuln(v: Vulnerability): number {
  const base = baseProbabilityBySeverity[v.severity] ?? 2
  const adjust = v.cvss >= 9 ? 1 : 0
@@ -86,30 +78,23 @@ export default function VulnerabilitiesPage(){
  const { logAction } = useAudit()
  const { addNotification } = useNotifications()
  const [items,setItems]=useState(initial),[query,setQuery]=useState('')
- // Tipado com a união do domínio (e não `string`): o seletor só pode produzir estes valores e
- // um erro de digitação num `<option>` passa a ser erro de compilação.
  const [severity,setSeverity]=useState<VulnerabilityFilter['severity']>(ALL_SEVERITIES)
  const [selected,setSelected]=useState<string[]>([])
  const [sort,setSort]=useState<{key:SortKey;dir:1|-1}|null>(null)
  const [detail,setDetail]=useState<Vulnerability|null>(null)
  const [tab,setTab]=useState<ExtraTab>('table')
 
- // --- Responsável pela remediação por vulnerabilidade (persistido) ---
  const [assigneeById, setAssigneeById] = useLocalStorage<Record<string,string>>('opsphere-vuln-assignee', {})
 
- // --- Exceção temporária: data de expiração por vulnerabilidade (persistido) ---
  const [exceptionExpiryById, setExceptionExpiryById] = useLocalStorage<Record<string,string>>('opsphere-vuln-exception-expiry', {})
  const [exceptionDraft, setExceptionDraft] = useState('')
 
- // --- Rescan simulado ---
  const [rescanResult, setRescanResult] = useState<number | null>(null)
 
- // --- Comparação de postura entre dois ativos ---
  const assetOptions = useMemo(() => Array.from(new Set(items.map(v => v.asset))), [items])
  const [compareA, setCompareA] = useState(assetOptions[0])
  const [compareB, setCompareB] = useState(assetOptions[1] ?? assetOptions[0])
 
- // --- Catálogo local de CVEs conhecidas (independente das vulnerabilidades do projeto) ---
  const [catalogQuery, setCatalogQuery] = useState('')
  const filteredCatalog = useMemo(() => {
   const q = catalogQuery.trim().toLowerCase()
@@ -117,7 +102,6 @@ export default function VulnerabilitiesPage(){
   return cveCatalog.filter(c => c.id.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))
  }, [catalogQuery])
 
- // --- Checklist de remediação por vulnerabilidade (persistida) ---
  const [checklistById, setChecklistById] = useLocalStorage<Record<string, boolean[]>>('opsphere-vuln-checklist', {})
  const toggleChecklistItem = (vulnId: string, itemIndex: number) => {
   setChecklistById(map => {
@@ -128,7 +112,6 @@ export default function VulnerabilitiesPage(){
   })
  }
 
- // --- Idade média (dias) das vulnerabilidades abertas, por severidade ---
  const ageBySeverity = useMemo(() => {
   const open = items.filter(v => v.status === 'Aberta' || v.status === 'Em correção')
   const result: Record<string, { avgDays: number; count: number }> = {}
@@ -138,8 +121,6 @@ export default function VulnerabilitiesPage(){
    const totalDays = group.reduce((sum, v) => {
     const detected = detectedAtById[v.id]
     if (detected) return sum + Math.max(0, (NOW.getTime() - new Date(detected).getTime()) / 86400000)
-    // Fallback: sem data de detecção mockada, estima a idade a partir do texto de SLA
-    // restante (`due`, ex: "7 dias") em relação ao prazo total de SLA da severidade.
     const slaDays = slaDaysBySeverity[v.severity] ?? 30
     const match = v.due.match(/\d+/)
     const remainingDays = match ? Number(match[0]) : (v.due === 'Hoje' ? 0 : slaDays)
@@ -162,7 +143,6 @@ export default function VulnerabilitiesPage(){
  const toggleSelectAll=()=>setSelected(s=>s.length===visible.length?[]:visible.map(v=>v.id))
  const resolveSelected=()=>{setItems(v=>v.map(i=>selected.includes(i.id)?{...i,status:'Resolvida' as Vulnerability['status']}:i));setSelected([])}
 
- // --- Simulação de patch em lote (item 12): aplica correção mock a todas as selecionadas ---
  const patchSelected = () => {
   const ids = [...selected]
   if (ids.length === 0) return
@@ -178,10 +158,8 @@ export default function VulnerabilitiesPage(){
   download('vulnerabilidades.csv',[header,...rows].join('\n'))
  }
 
- // --- Exportação em JSON puro (item 13) ---
  const exportJson = () => download('vulnerabilidades.json', JSON.stringify(visible, null, 2), 'application/json')
 
- // --- Exportação em SARIF simplificado (item 13) ---
  const exportSarif = () => {
   const sarif = {
    version: '2.1.0',
@@ -194,7 +172,6 @@ export default function VulnerabilitiesPage(){
   download('vulnerabilidades.sarif.json', JSON.stringify(sarif, null, 2), 'application/json')
  }
 
- // --- Simulação de rescan (item 16): usa o seed compartilhado para "encontrar" 0-2 novas vulnerabilidades ---
  const runRescan = () => {
   const rand = mulberry32(getSeed() + items.length * 7 + 3)
   const numFound = Math.floor(rand() * 3)
@@ -209,7 +186,6 @@ export default function VulnerabilitiesPage(){
   logAction(t('vulnerabilities.rescan.button'), newOnes.length > 0 ? `Rescan encontrou ${newOnes.length} nova(s) vulnerabilidade(s).` : 'Rescan não encontrou novas vulnerabilidades.')
  }
 
- // --- Exceção temporária (item 17) ---
  const acceptTemporaryException = (id: string, expiry: string) => {
   if (!expiry) return
   accept(id)
@@ -223,7 +199,6 @@ export default function VulnerabilitiesPage(){
   return new Date(expiry) < NOW
  }
 
- // --- Vinculação de CVE a ativos/serviços afetados ---
  const linkedFor = (v: Vulnerability | null) => {
   if (!v) return { relatedAssets: [], relatedServices: [] }
   return {
@@ -233,7 +208,6 @@ export default function VulnerabilitiesPage(){
  }
  const { relatedAssets, relatedServices } = linkedFor(detail)
 
- // --- Matriz de risco (impacto x probabilidade) ---
  const matrixCells = useMemo(() => {
   const grid: Vulnerability[][][] = Array.from({ length: 5 }, () => Array.from({ length: 5 }, () => [] as Vulnerability[]))
   items.forEach(v => {
@@ -244,7 +218,6 @@ export default function VulnerabilitiesPage(){
   return grid
  }, [items])
 
- // --- Linha do tempo de remediação (SLA) ---
  const timelineRows = useMemo(() => items.map(v => {
   const slaDays = slaDaysBySeverity[v.severity] ?? 30
   const detectedAt = detectedAtById[v.id] ? new Date(detectedAtById[v.id]) : new Date()
@@ -260,7 +233,6 @@ export default function VulnerabilitiesPage(){
   return { v, slaDays, elapsedDays: Math.max(0, Math.round(elapsedMs / 86400000)), ratio: Math.min(1, ratio), tone }
  }), [items])
 
- // --- Agrupamento por pacote (item 11) ---
  const byPackage = useMemo(() => {
   const map = new Map<string, { pkg: string; count: number; highest: Vulnerability['severity']; items: Vulnerability[] }>()
   items.forEach(v => {
@@ -271,7 +243,6 @@ export default function VulnerabilitiesPage(){
   return Array.from(map.values()).sort((a, b) => b.count - a.count)
  }, [items])
 
- // --- Postura de segurança (item 18) ---
  const posture = useMemo(() => {
   const counts: Record<string, number> = {}
   items.filter(v => v.status !== 'Resolvida').forEach(v => { counts[v.severity] = (counts[v.severity] ?? 0) + 1 })
@@ -282,14 +253,12 @@ export default function VulnerabilitiesPage(){
   return { score, classification, tone, counts }
  }, [items, t])
 
- // --- Comparação de postura entre dois ativos (item 20) ---
  const compareCounts = (asset: string) => {
   const counts: Record<string, number> = { 'Crítica': 0, 'Alta': 0, 'Média': 0, 'Baixa': 0 }
   items.filter(v => v.asset === asset).forEach(v => { counts[v.severity] = (counts[v.severity] ?? 0) + 1 })
   return counts
  }
 
- // --- Geração de relatório de compliance ---
  const generateReport = () => {
   const counts: Record<string, number> = {}
   items.forEach(v => { counts[v.severity] = (counts[v.severity] ?? 0) + 1 })
