@@ -16,8 +16,6 @@ const HTML_LANG: Record<Lang, string> = { pt: 'pt-BR', en: 'en' }
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useLocalStorage<Lang>('opsphere-lang', 'pt')
 
-  // Sem isto o `lang` do <html> fica preso em pt-BR e leitores de tela pronunciam
-  // o conteúdo traduzido com a fonética errada (WCAG 3.1.1).
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang] ?? 'pt-BR'
   }, [lang])

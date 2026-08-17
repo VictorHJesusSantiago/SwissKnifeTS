@@ -27,7 +27,6 @@ export const translations = {
     'settings.seed.apply': 'Aplicar seed e recarregar',
     'settings.seed.random': 'Sortear novo seed',
 
-    // Kubernetes
     'kubernetes.eyebrow': 'ORQUESTRAÇÃO',
     'kubernetes.title': 'Saúde do Kubernetes',
     'kubernetes.description': 'Visibilidade operacional dos clusters, nodes e workloads.',
@@ -70,7 +69,6 @@ export const translations = {
     'kubernetes.notify.hpaLimitTitle': 'Limite de HPA atingido',
     'kubernetes.notify.hpaLimitBody': 'atingiu o máximo de',
 
-    // Namespaces
     'namespaces.eyebrow': 'PLATAFORMA SELF-SERVICE',
     'namespaces.title': 'Namespaces Kubernetes',
     'namespaces.description': 'Crie ambientes padronizados com limites, políticas e observabilidade.',
@@ -110,7 +108,6 @@ export const translations = {
     'namespaces.notify.manifestValidBody': 'sintaxe do YAML parece consistente (simulação, sem apply real).',
     'namespaces.notify.manifestInvalidTitle': 'YAML inválido',
 
-    // Terraform
     'terraform.eyebrow': 'INFRAESTRUTURA COMO CÓDIGO',
     'terraform.title': 'Terraform State',
     'terraform.description': 'Inspecione recursos provisionados, relações e atributos do estado.',
@@ -159,7 +156,6 @@ export const translations = {
     'terraform.notify.rollbackTitle': 'Rollback executado',
     'terraform.notify.rollbackReverted': 'foi revertido.',
 
-    // Vulnerabilities
     'vulnerabilities.eyebrow': 'SEGURANÇA',
     'vulnerabilities.title': 'Gestão de vulnerabilidades',
     'vulnerabilities.description': 'Priorize riscos com contexto de negócio e acompanhe a remediação.',
@@ -251,7 +247,6 @@ export const translations = {
     'vulnerabilities.compare.assetA': 'Ativo A',
     'vulnerabilities.compare.assetB': 'Ativo B',
 
-    // Terraform extra 2
     'terraform.drift.badge': 'Drift detectado',
     'terraform.annotation.placeholder': 'Anotação do módulo (ex: revisar)',
     'terraform.graph.mode.default': 'Padrão',
@@ -281,7 +276,6 @@ export const translations = {
     'terraform.sandbox.badge': 'Rascunho (não afeta o state oficial)',
     'terraform.destroyed.badge': 'Destruído (simulado)',
 
-    // Capacity
     'capacity.eyebrow': 'PLANEJAMENTO',
     'capacity.title': 'Capacidade & alocação',
     'capacity.description': 'Equilibre demanda, disponibilidade e foco das equipes.',
@@ -372,7 +366,6 @@ export const translations = {
     'capacity.org.leader': 'Líder de engenharia',
     'capacity.export.icsButton': 'Exportar ausências (.ics)',
 
-    // Runbooks
     'runbooks.eyebrow': 'CONHECIMENTO OPERACIONAL',
     'runbooks.title': 'Runbooks interativos',
     'runbooks.description': 'Execute procedimentos confiáveis com checklist, versionamento e trilha de auditoria.',
@@ -471,7 +464,6 @@ export const translations = {
     'runbooks.audit.imageAttached': 'Imagem anexada a um passo',
     'runbooks.audit.serviceLinked': 'Serviço vinculado ao runbook',
 
-    // Assets
     'assets.eyebrow': 'IT ASSET MANAGEMENT',
     'assets.title': 'Ativos de TI',
     'assets.description': 'Controle o ciclo de vida, propriedade e custos dos ativos.',
@@ -610,7 +602,6 @@ export const translations = {
     'assets.tco.export': 'Exportar TCO',
     'assets.close': 'Fechar',
 
-    // Comparator
     'comparator.eyebrow': 'ANÁLISE CRUZADA',
     'comparator.title': 'Comparador entre módulos',
     'comparator.description': 'Correlaciona deploys de pipelines, tickets abertos e vulnerabilidades críticas/altas ao longo do tempo para identificar padrões de causa e efeito.',
@@ -1065,7 +1056,6 @@ export const translations = {
     'settings.seed.apply': 'Apply seed & reload',
     'settings.seed.random': 'Randomize seed',
 
-    // Kubernetes
     'kubernetes.eyebrow': 'ORCHESTRATION',
     'kubernetes.title': 'Kubernetes Health',
     'kubernetes.description': 'Operational visibility into clusters, nodes and workloads.',
@@ -1108,7 +1098,6 @@ export const translations = {
     'kubernetes.notify.hpaLimitTitle': 'HPA limit reached',
     'kubernetes.notify.hpaLimitBody': 'reached the maximum of',
 
-    // Namespaces
     'namespaces.eyebrow': 'SELF-SERVICE PLATFORM',
     'namespaces.title': 'Kubernetes Namespaces',
     'namespaces.description': 'Create standardized environments with quotas, policies and observability.',
@@ -1148,7 +1137,6 @@ export const translations = {
     'namespaces.notify.manifestValidBody': 'YAML syntax looks consistent (simulation, no real apply).',
     'namespaces.notify.manifestInvalidTitle': 'Invalid YAML',
 
-    // Terraform
     'terraform.eyebrow': 'INFRASTRUCTURE AS CODE',
     'terraform.title': 'Terraform State',
     'terraform.description': 'Inspect provisioned resources, relationships and state attributes.',
@@ -1197,7 +1185,6 @@ export const translations = {
     'terraform.notify.rollbackTitle': 'Rollback executed',
     'terraform.notify.rollbackReverted': 'was reverted.',
 
-    // Vulnerabilities
     'vulnerabilities.eyebrow': 'SECURITY',
     'vulnerabilities.title': 'Vulnerability management',
     'vulnerabilities.description': 'Prioritize risks with business context and track remediation.',
@@ -1289,7 +1276,6 @@ export const translations = {
     'vulnerabilities.compare.assetA': 'Asset A',
     'vulnerabilities.compare.assetB': 'Asset B',
 
-    // Terraform extra 2
     'terraform.drift.badge': 'Drift detected',
     'terraform.annotation.placeholder': 'Module annotation (e.g. deprecate)',
     'terraform.graph.mode.default': 'Default',
@@ -1319,7 +1305,6 @@ export const translations = {
     'terraform.sandbox.badge': 'Draft (does not affect official state)',
     'terraform.destroyed.badge': 'Destroyed (simulated)',
 
-    // Capacity
     'capacity.eyebrow': 'PLANNING',
     'capacity.title': 'Capacity & allocation',
     'capacity.description': 'Balance demand, availability and team focus.',
@@ -1410,7 +1395,6 @@ export const translations = {
     'capacity.org.leader': 'Engineering lead',
     'capacity.export.icsButton': 'Export absences (.ics)',
 
-    // Runbooks
     'runbooks.eyebrow': 'OPERATIONAL KNOWLEDGE',
     'runbooks.title': 'Interactive runbooks',
     'runbooks.description': 'Execute reliable procedures with checklist, versioning and audit trail.',
@@ -1509,7 +1493,6 @@ export const translations = {
     'runbooks.audit.imageAttached': 'Image attached to a step',
     'runbooks.audit.serviceLinked': 'Service linked to runbook',
 
-    // Assets
     'assets.eyebrow': 'IT ASSET MANAGEMENT',
     'assets.title': 'IT Assets',
     'assets.description': 'Manage the lifecycle, ownership and costs of assets.',
@@ -1648,7 +1631,6 @@ export const translations = {
     'assets.tco.export': 'Export TCO',
     'assets.close': 'Close',
 
-    // Comparator
     'comparator.eyebrow': 'CROSS ANALYSIS',
     'comparator.title': 'Module comparator',
     'comparator.description': 'Correlates pipeline deploys, open tickets and critical/high vulnerabilities over time to identify cause-and-effect patterns.',
