@@ -6,7 +6,7 @@ function appendErrorToStorage(message: string, stack?: string) {
     const list = JSON.parse(localStorage.getItem(key) || '[]')
     const entry = { id: `e${Date.now()}${Math.random().toString(36).slice(2, 6)}`, message, stack, time: new Date().toLocaleString('pt-BR') }
     localStorage.setItem(key, JSON.stringify([entry, ...list].slice(0, 100)))
-  } catch { /* ignore */ }
+  } catch {  }
 }
 
 interface State { hasError: boolean }

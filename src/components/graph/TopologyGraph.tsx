@@ -137,9 +137,6 @@ export const TopologyGraph = forwardRef<TopologyGraphHandle, Props>(function Top
       if (animRef.current) cancelAnimationFrame(animRef.current)
       const marker = markerRef.current
       if (!marker || path.length < 2) { onDone?.(); return }
-      // Com movimento reduzido, o marcador percorreria a tela repetidamente. Saltamos direto
-      // para o destino: o caminho continua destacado pelo `pathNodeIds`, então nenhuma
-      // informação é perdida — só o movimento.
       if (prefersReducedMotion()) {
         const last = posRef.current.get(path[path.length - 1])
         if (last) {

@@ -5,8 +5,6 @@ const icon = { critical: TriangleAlert, warning: TriangleAlert, healthy: CheckCh
 
 export function ToastStack() {
   const { toasts, dismissToast } = useNotifications()
-  // aria-live: sem isto, leitores de tela nunca anunciam as notificações (WCAG 4.1.3).
-  // Alertas críticos interrompem a leitura atual; o resto é anunciado educadamente.
   return <div className="toast-stack" role="log" aria-live="polite" aria-relevant="additions">
     {toasts.map(t => {
       const Icon = icon[t.tone]
