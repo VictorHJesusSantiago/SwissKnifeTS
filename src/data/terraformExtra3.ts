@@ -1,5 +1,3 @@
-// Dados mock exclusivos para a terceira leva de funcionalidades extras da TerraformPage.
-// Não editar src/data/mockData.ts, terraformExtra.ts nem terraformExtra2.ts — arquivo auto-contido.
 
 export interface ProviderVersionInfo {
   name: string
@@ -8,8 +6,6 @@ export interface ProviderVersionInfo {
   latest: string
 }
 
-// Versão de provider "instalada" (mock) vs. versão mais recente disponível (mock) para
-// exibição de uma matriz de compatibilidade/atualização.
 export const providerVersions: ProviderVersionInfo[] = [
   { name: 'aws', constraint: '~> 5.0', current: '5.42.0', latest: '5.58.0' },
   { name: 'kubernetes', constraint: '~> 2.20', current: '2.23.0', latest: '2.31.0' },
@@ -18,7 +14,6 @@ export const providerVersions: ProviderVersionInfo[] = [
   { name: 'archive', constraint: '~> 2.4', current: '2.4.0', latest: '2.6.0' },
 ]
 
-// Compara duas versões semver simplificadas (x.y.z). Retorna true se `current` < `latest`.
 export function isProviderOutdated(current: string, latest: string): boolean {
   const a = current.split('.').map(Number)
   const b = latest.split('.').map(Number)
@@ -37,8 +32,6 @@ export interface RightsizingSuggestion {
   estimatedMonthlySavings: number
 }
 
-// Sugestões mock de rightsizing, derivadas da tabela de custo mensal por tipo (monthlyCostByType
-// em terraformExtra.ts). Os valores de economia são aproximações fixas para fins de demonstração.
 export const rightsizingSuggestions: RightsizingSuggestion[] = [
   {
     resourceId: 'aws_eks_cluster.main',
