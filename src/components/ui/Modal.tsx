@@ -15,7 +15,6 @@ export function Modal({ title, children, onClose }: { title: string; children: R
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { onClose(); return }
       if (event.key !== 'Tab' || !dialog) return
-      // Focus trap: sem isto o Tab escapa para o conteúdo atrás do backdrop (WCAG 2.4.3).
       const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE))
       if (focusables.length === 0) return
       const first = focusables[0]

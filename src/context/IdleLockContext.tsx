@@ -58,8 +58,6 @@ export function IdleLockProvider({ children }: { children: ReactNode }) {
   }, [enabled, resetTimer, clearTimer])
 
   const unlock = useCallback(() => {
-    // Zerar o marcador evita que o throttle engula o primeiro movimento pós-desbloqueio,
-    // o que deixaria a sessão sem timer até a próxima atividade.
     lastActivity.current = 0
     setLocked(false)
   }, [])

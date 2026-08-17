@@ -16,16 +16,12 @@ const DEMO_STEP_INTERVAL_MS = 4_000
 export function DemoModeProvider({ children, currentModule, onNavigate }: { children: ReactNode; currentModule: ModuleId; onNavigate: (id: ModuleId) => void }) {
   const [active, setActive] = useState(false)
   const timer = useRef<number | null>(null)
-  // Módulo e callback ficam em refs para que `start` possa ser estável: `onNavigate` chega como
-  // arrow inline de App.tsx e mudaria de identidade a cada render, recriando o value do contexto.
   const moduleRef = useRef(currentModule)
   moduleRef.current = currentModule
   const navigateRef = useRef(onNavigate)
   navigateRef.current = onNavigate
 
   const start = useCallback(() => {
-    // Sem esta guarda, um segundo start() sobrescreve `timer.current` e vaza o intervalo anterior,
-    // que continua navegando para sempre — inclusive depois do stop().
     if (timer.current !== null) return
     setActive(true)
     timer.current = window.setInterval(() => {
