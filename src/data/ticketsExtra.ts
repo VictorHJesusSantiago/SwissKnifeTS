@@ -1,4 +1,3 @@
-// Dados auxiliares exclusivos para features extras da TicketsPage.
 import type { Ticket } from '../types'
 
 export const assigneeOptions = [
@@ -46,7 +45,6 @@ export const ticketTemplates: TicketTemplate[] = [
   },
 ]
 
-// Limite de horas por prioridade para cálculo de SLA.
 export const slaHoursByPriority: Record<Ticket['priority'], number> = {
   P0: 4,
   P1: 8,
@@ -87,7 +85,6 @@ export interface CommentReaction {
   [emoji: string]: number
 }
 
-// Normaliza um título para comparação simples de similaridade (palavras em comum).
 export function normalizeTitle(title: string): string[] {
   return title
     .toLowerCase()
@@ -98,7 +95,6 @@ export function normalizeTitle(title: string): string[] {
     .filter(word => word.length > 2)
 }
 
-// Retorna candidatos a duplicado com base em palavras em comum (similaridade >= 0.5).
 export function findDuplicateCandidates(title: string, existing: { id: string; title: string }[]) {
   const words = new Set(normalizeTitle(title))
   if (words.size === 0) return []
@@ -114,7 +110,6 @@ export function findDuplicateCandidates(title: string, existing: { id: string; t
     .sort((a, b) => b.score - a.score)
 }
 
-// Converte o texto aproximado de "idade" do ticket (ex: "há 2 h", "agora", "há 3 dias") em horas decorridas.
 export function parseAgeToHours(age: string): number {
   const normalized = age.toLowerCase().trim()
   if (normalized === 'agora') return 0

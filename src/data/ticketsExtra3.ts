@@ -1,5 +1,3 @@
-// Dados auxiliares exclusivos para features extras (rodada 3) da TicketsPage:
-// pós-mortem, votos de priorização, detecção de recorrência e histograma de idade.
 import type { Ticket } from '../types'
 
 export interface PostmortemDraft {
