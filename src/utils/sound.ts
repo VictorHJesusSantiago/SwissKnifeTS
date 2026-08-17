@@ -20,5 +20,5 @@ export function playBeep(tone: 'critical' | 'warning' | 'info' | 'healthy' = 'in
     gain.connect(audioCtx.destination)
     oscillator.start()
     oscillator.stop(audioCtx.currentTime + 0.26)
-  } catch { /* ignore: audio not available */ }
+  } catch {  }
 }

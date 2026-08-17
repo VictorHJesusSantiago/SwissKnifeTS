@@ -45,7 +45,6 @@ describe('matchesQuery', () => {
   })
 
   it('ignora acentos nos dois lados', () => {
-    // Antes da extração a busca era `.toLowerCase().includes()`, que falhava neste caso.
     expect(matchesQuery('Severidade Crítica', 'critica')).toBe(true)
     expect(matchesQuery('Severidade Critica', 'crítica')).toBe(true)
   })
@@ -73,7 +72,6 @@ describe('sortItems', () => {
   })
 
   it('é estável: empates preservam a ordem original', () => {
-    // 'a' e 'c' têm o mesmo valor; 'a' deve continuar antes de 'c'.
     expect(sortItems(items, { key: 'n', dir: 1 }, valueOf).map(i => i.id)).toEqual(['b', 'a', 'c'])
   })
 
