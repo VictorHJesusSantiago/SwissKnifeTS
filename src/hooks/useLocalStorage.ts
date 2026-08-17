@@ -21,18 +21,14 @@ export function useLocalStorage<T>(key: string, initial: T) {
       return stored ? JSON.parse(stored) as T : initial
     } catch { return initial }
   })
-  // Guarda o último valor recebido de outra aba para não reemiti-lo em eco.
   const lastSynced = useRef<unknown>(undefined)
 
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
-      // Quota estourada ou storage bloqueado (modo privado/iframe): o estado em memória
-      // continua válido, então degradamos silenciosamente em vez de derrubar o render.
       return
     }
-    // Só publica mudanças originadas nesta aba.
     if (channel && !Object.is(lastSynced.current, value)) {
       channel.postMessage({ key, value, origin: TAB_ID } satisfies SyncMessage)
     }

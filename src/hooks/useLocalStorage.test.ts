@@ -37,13 +37,11 @@ describe('useLocalStorage', () => {
   })
 
   it('não derruba o render quando a quota do storage estoura', () => {
-    // Regressão: `setItem` sem try/catch propagava a exceção pelo useEffect e quebrava a árvore.
     const { result } = renderHook(() => useLocalStorage('opsphere-quota', 'a'))
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('QuotaExceededError', 'QuotaExceededError')
     })
     expect(() => act(() => result.current[1]('b'))).not.toThrow()
-    // O estado em memória continua correto mesmo sem conseguir persistir.
     expect(result.current[0]).toBe('b')
   })
 
