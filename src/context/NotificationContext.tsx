@@ -30,8 +30,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   ])
   const [toasts, setToasts] = useState<Toast[]>([])
   const { soundEnabled } = useUIPrefs()
-  // `Date.now()` sozinho colide quando duas notificações são criadas no mesmo milissegundo,
-  // gerando chaves React duplicadas e toasts que se dispensam mutuamente.
   const sequence = useRef(0)
   const dismissTimers = useRef<number[]>([])
 

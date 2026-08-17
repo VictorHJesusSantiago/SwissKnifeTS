@@ -33,7 +33,6 @@ export function NavigationStatsProvider({ children }: { children: ReactNode }) {
   const [visitCounts, setVisitCounts] = useLocalStorage<Partial<Record<ModuleId, number>>>('opsphere-visit-counts', {})
   const [usageByDay, setUsageByDay] = useLocalStorage<Record<string, number>>('opsphere-usage-seconds', {})
 
-  // Segundos ainda não persistidos; em ref para que o tick de 1s não re-renderize nada.
   const pendingSeconds = useRef(0)
 
   const recordVisit = useCallback((id: ModuleId) => {
@@ -54,7 +53,6 @@ export function NavigationStatsProvider({ children }: { children: ReactNode }) {
       if (document.visibilityState === 'visible') pendingSeconds.current += USAGE_TICK_MS / 1000
     }, USAGE_TICK_MS)
     const flushTimer = window.setInterval(flush, USAGE_FLUSH_INTERVAL_MS)
-    // Sem isto, os segundos pendentes são perdidos ao fechar/esconder a aba.
     const onHide = () => flush()
     window.addEventListener('pagehide', onHide)
     document.addEventListener('visibilitychange', onHide)

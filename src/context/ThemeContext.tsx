@@ -24,8 +24,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const toggleTheme = useCallback(() => setTheme(t => t === 'dark' ? 'light' : 'dark'), [setTheme])
 
-  // Sem useMemo o objeto é novo a cada render deste provider, e como ele é o mais externo da
-  // pilha de ~14 providers em App.tsx, todo consumidor de tema re-renderiza junto.
   const value = useMemo<ThemeCtx>(() => ({ theme, toggleTheme, density, setDensity }), [theme, toggleTheme, density, setDensity])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

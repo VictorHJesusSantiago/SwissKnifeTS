@@ -68,9 +68,6 @@ export function UIPrefsProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', handler)
   }, [setPresentationMode])
 
-  // Os setters do useLocalStorage são estáveis (vêm do useState), então cada toggle só precisa
-  // ser criado uma vez. Sem isto, os 10 toggles eram funções novas a cada render e o value do
-  // contexto mudava sempre — invalidando todos os consumidores de preferências de UI.
   const toggleHighContrast = useCallback(() => setHighContrast(v => !v), [setHighContrast])
   const togglePresentationMode = useCallback(() => setPresentationMode(v => !v), [setPresentationMode])
   const toggleReadingMode = useCallback(() => setReadingMode(v => !v), [setReadingMode])
