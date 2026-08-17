@@ -52,7 +52,6 @@ function DagNode({ stage, x, y, pipelineId, isFavorite, toggleFavorite, favLabel
   </div>
 }
 
-// DAG real: Build -> (Testes ‖ Segurança em paralelo) -> Deploy, com arestas de dependência desenhadas via SVG.
 function PipelineDag({ stages, pipelineId, isFavorite, toggleFavorite }: {
   stages: Stage[]; pipelineId: number
   isFavorite: (module: 'pipelines', id: string) => boolean
@@ -98,7 +97,6 @@ function PipelineDag({ stages, pipelineId, isFavorite, toggleFavorite }: {
   </div>
 }
 
-// Item 5: meta-DAG mock entre pipelines — cadeia fixa de disparo definida em PIPELINE_TRIGGER_CHAIN.
 function MetaDag({ pipelines, selectedId, onSelect }: { pipelines: Pipeline[]; selectedId: number; onSelect: (id: number) => void }) {
   const positions: Record<number, { x: number; y: number }> = {}
   pipelines.forEach((p, i) => { positions[p.id] = { x: 70 + i * 150, y: 40 } })
@@ -142,42 +140,34 @@ export default function PipelinesPage() {
   const [runA, setRunA] = useState<PipelineRun | null>(null)
   const [runB, setRunB] = useState<PipelineRun | null>(null)
 
-  // --- Item 11: editor visual de pipeline (reorder + estágio custom, apenas local) ---
   const [customStages, setCustomStages] = useLocalStorage<Record<number, string[]>>('opsphere-pipelines-custom-stages', {})
   const [editorOpen, setEditorOpen] = useState(false)
   const [draftStages, setDraftStages] = useState<string[]>([])
   const [newStageName, setNewStageName] = useState('')
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null)
 
-  // --- Item 13: agendamento simulado tipo cron (só grava intenção) ---
   const [cronMap, setCronMap] = useLocalStorage<Record<number, string>>('opsphere-pipelines-cron', {})
   const [cronDraft, setCronDraft] = useState('')
 
-  // --- Item 14: matriz de builds ---
   const [matrixOpen, setMatrixOpen] = useState(false)
   const [matrixPlatforms, setMatrixPlatforms] = useState<BuildPlatform[]>(['linux-x64', 'windows'])
   const [matrixResults, setMatrixResults] = useState<Record<BuildPlatform, 'success' | 'failed'> | null>(null)
   const [matrixRunSeed, setMatrixRunSeed] = useState(0)
 
-  // --- Item 15: anotações em execuções ---
   const [annotations, setAnnotations] = useLocalStorage<Record<string, string>>('opsphere-pipelines-run-annotations', {})
 
-  // --- Item 17: webhooks simulados (somente sessão) ---
   const [webhookLog, setWebhookLog] = useState<WebhookLogEntry[]>([])
   const [webhookOpen, setWebhookOpen] = useState(false)
   const pushWebhook = (text: string) => setWebhookLog(list => [makeWebhookEntry(text), ...list].slice(0, 40))
 
-  // --- Item 20: replay da execução ---
   const [replayIndex, setReplayIndex] = useState(0)
   const [replaying, setReplaying] = useState(false)
   const [replaySpeed, setReplaySpeed] = useState<ReplaySpeed>(1)
   const replayTimer = useRef<number | null>(null)
 
-  // --- Item 8: rollback de deploy ---
   const [rollbackOpen, setRollbackOpen] = useState(false)
   const [rollbackPick, setRollbackPick] = useState<PipelineRun | null>(null)
 
-  // --- Item 9: simulação de deploy canário / blue-green ---
   const [canaryActive, setCanaryActive] = useState(false)
   const [canaryPaused, setCanaryPaused] = useState(false)
   const [canaryProgress, setCanaryProgress] = useState(0)
@@ -186,10 +176,8 @@ export default function PipelinesPage() {
   const history = selected ? getHistoryFor(selected.id) : []
   const dora = computeDora(pipelines)
 
-  // --- Item 6: custo estimado por execução ---
   const monthlyRunCost = estimateMonthlyCost(history)
 
-  // --- Item 8: candidatos de rollback (últimas execuções bem-sucedidas do histórico) ---
   const successfulRuns = history.filter(r => r.status === 'success').slice(0, 5)
 
   const updatePipeline = (id: number, patch: Partial<Pipeline> | ((p: Pipeline) => Pipeline)) => {
@@ -262,7 +250,6 @@ export default function PipelinesPage() {
     if (history.length >= 2) { setRunA(history[0]); setRunB(history[1]); setCompareOpen(true) }
   }
 
-  // --- Editor visual (item 11) ---
   const openEditor = () => {
     if (!selected) return
     const saved = customStages[selected.id]
@@ -293,10 +280,6 @@ export default function PipelinesPage() {
     setEditorOpen(false)
   }
 
-  // --- Cron (item 13) ---
-  // O rascunho é recarregado só quando MUDA o pipeline selecionado. `cronMap` é lido por ref de
-  // propósito: incluí-lo nas dependências faria a sincronia entre abas (BroadcastChannel do
-  // useLocalStorage) sobrescrever o que o usuário está digitando neste momento.
   const cronMapRef = useRef(cronMap)
   cronMapRef.current = cronMap
   const selectedId = selected?.id
@@ -309,7 +292,6 @@ export default function PipelinesPage() {
     logAction('Agendamento definido', `Pipeline "${selected.name}" agendado: "${cronDraft}"`)
   }
 
-  // --- Matriz de builds (item 14) ---
   const togglePlatform = (platform: BuildPlatform) => setMatrixPlatforms(prev => prev.includes(platform) ? prev.filter(p => p !== platform) : [...prev, platform])
   const runMatrix = () => {
     if (!selected) return
@@ -321,7 +303,6 @@ export default function PipelinesPage() {
     logAction('Matriz de builds executada', `Pipeline "${selected.name}" simulado em ${matrixPlatforms.join(', ')}`)
   }
 
-  // --- Replay (item 20) ---
   const latestRun = history[0]
   const replayStages = latestRun?.stages ?? []
   const stopReplay = () => { setReplaying(false); if (replayTimer.current) { window.clearInterval(replayTimer.current); replayTimer.current = null } }
@@ -342,13 +323,11 @@ export default function PipelinesPage() {
   }, [replaying, replaySpeed, replayStages.length])
   useEffect(() => { stopReplay(); setReplayIndex(0) }, [selected?.id])
 
-  // --- Item 5: navegação pela meta-DAG ---
   const selectPipelineById = (id: number) => {
     const target = pipelines.find(p => p.id === id)
     if (target) setSelected(target)
   }
 
-  // --- Item 8: rollback de deploy ---
   const openRollback = () => {
     setRollbackPick(successfulRuns[0] ?? null)
     setRollbackOpen(true)
@@ -375,7 +354,6 @@ export default function PipelinesPage() {
     setRollbackOpen(false)
   }
 
-  // --- Item 9: simulação de deploy canário / blue-green ---
   const stopCanaryTimer = () => { if (canaryTimer.current) { window.clearInterval(canaryTimer.current); canaryTimer.current = null } }
   const startCanary = () => {
     if (!selected) return
@@ -469,7 +447,7 @@ export default function PipelinesPage() {
           </div>
         </div>
 
-        {/* Item 5: meta-DAG entre pipelines */}
+        {}
         <div className="panel__header"><div><span className="eyebrow">{t('pipelines.dagChainEyebrow')}</span><h2>{t('pipelines.dagChainTitle')}</h2></div></div>
         <p style={{padding:'0 18px', fontSize:11, color:'var(--muted)'}}>{t('pipelines.dagChainHint')}</p>
         <MetaDag pipelines={pipelines} selectedId={selected.id} onSelect={selectPipelineById}/>
@@ -489,7 +467,7 @@ export default function PipelinesPage() {
 
         <div className="code-log"><span>$ pipeline run --branch {selected.branch}</span><span>{t('pipelines.checkoutOk')}</span><span>{t('pipelines.depsOk')}</span><span className={selected.status==='failed'?'log-error':''}>{selected.status==='failed'?t('pipelines.testsFailed'):t('pipelines.validationsOk')}</span></div>
 
-        {/* Item 13: agendamento simulado */}
+        {}
         <div className="cron-row">
           <span className="cron-row__text">{t('pipelines.cronLabel')}:</span>
           <input placeholder={t('pipelines.cronPlaceholder')} value={cronDraft} disabled={!canEdit} onChange={e=>setCronDraft(e.target.value)}/>
@@ -497,7 +475,7 @@ export default function PipelinesPage() {
           <span className="cron-row__text">{cronMap[selected.id] ? `${t('pipelines.cronDefined')} "${cronMap[selected.id]}"` : t('pipelines.cronNone')}</span>
         </div>
 
-        {/* Item 14: matriz de builds */}
+        {}
         {matrixOpen && <div className="panel" style={{margin:'10px 18px', border:'1px solid var(--border)'}}>
           <div className="panel__header"><div><span className="eyebrow">{t('pipelines.matrixTitle')}</span></div></div>
           <p style={{padding:'0 18px', fontSize:11, color:'var(--muted)'}}>{t('pipelines.matrixHint')}</p>
@@ -513,7 +491,7 @@ export default function PipelinesPage() {
           </div>}
         </div>}
 
-        {/* Item 20: replay da execução */}
+        {}
         <div className="replay-controls">
           <span className="eyebrow">{t('pipelines.replayTitle')}</span>
           <button className="icon-button" disabled={!replayStages.length} onClick={replaying ? stopReplay : playReplay}>{replaying ? <Pause size={15}/> : <Play size={15}/>}</button>
@@ -530,7 +508,7 @@ export default function PipelinesPage() {
           <BarChart suffix="s" data={history.slice(0,8).map(r => ({ label: `#${r.runNumber}`, value: r.durationSeconds, color: r.status==='failed' ? '#e05d5d' : undefined }))}/>
         </div>
 
-        {/* Item 6: custo estimado por execução */}
+        {}
         <div className="panel__header"><div><span className="eyebrow">{t('pipelines.costEyebrow')}</span><h2>{t('pipelines.costTitle')}</h2></div><DollarSign size={18}/></div>
         <div className="cost-panel">
           <div className="cost-summary">
@@ -546,7 +524,7 @@ export default function PipelinesPage() {
           </div>
         </div>
 
-        {/* Item 7: registro de artefatos simulado */}
+        {}
         <div className="panel__header"><div><span className="eyebrow">{t('pipelines.artifactsEyebrow')}</span><h2>{t('pipelines.artifactsTitle')}</h2></div><Package size={18}/></div>
         <div className="artifacts-list">
           {history.slice(0,8).map(r => {
@@ -559,7 +537,7 @@ export default function PipelinesPage() {
           })}
         </div>
 
-        {/* Item 9: simulação de deploy canário / blue-green */}
+        {}
         <div className="panel__header"><div><span className="eyebrow">{t('pipelines.canaryEyebrow')}</span><h2>{t('pipelines.canaryTitle')}</h2></div></div>
         <div className="canary-panel">
           {!canaryActive
@@ -575,7 +553,7 @@ export default function PipelinesPage() {
             </>}
         </div>
 
-        {/* Itens 15 & 16: anotações e "quem quebrou o build" */}
+        {}
         {history.slice(0,5).map(run => <div className="run-annotation" key={run.id}>
           <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:11, marginBottom:4}}>
             <span>#{run.runNumber} · {run.status} · {run.durationSeconds}s</span>
@@ -584,7 +562,7 @@ export default function PipelinesPage() {
           <textarea placeholder={t('pipelines.annotationPlaceholder')} value={annotations[run.id] ?? ''} disabled={!canEdit} onChange={e=>setAnnotations(a=>({...a,[run.id]:e.target.value}))}/>
         </div>)}
 
-        {/* Item 17: webhooks simulados */}
+        {}
         <div className="webhook-panel">
           <button className="webhook-panel__toggle" onClick={()=>setWebhookOpen(v=>!v)}><span><Radio size={13}/> {t('pipelines.webhooksTitle')} ({webhookLog.length})</span><ChevronDown size={14} style={{transform: webhookOpen ? 'rotate(180deg)' : undefined}}/></button>
           {webhookOpen && (webhookLog.length ? <div className="webhook-log">{webhookLog.map(w => <div className="webhook-log__row" key={w.id}>[{w.time}] {w.text}</div>)}</div> : <p className="webhook-log__empty">{t('pipelines.webhooksEmpty')}</p>)}

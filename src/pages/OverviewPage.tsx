@@ -119,20 +119,16 @@ export default function OverviewPage({ onNavigate = () => undefined }: { onNavig
   const [moodLog, setMoodLog] = useLocalStorage<Record<string, number>>('opsphere-overview-mood', {})
   const [snapshots, setSnapshots] = useLocalStorage<Record<string, DailySnapshot>>('opsphere-overview-snapshots', {})
 
-  // --- Item 1: construtor de widget customizado ---
   const [customWidgets, setCustomWidgets] = useLocalStorage<CustomWidget[]>('opsphere-overview-custom-widgets', [])
   const [widgetBuilderOpen, setWidgetBuilderOpen] = useState(false)
   const metricCatalog = useMemo(() => buildCustomMetricCatalog(), [])
   const [draftMetricId, setDraftMetricId] = useState<CustomMetricId>(metricCatalog[0].id)
   const [draftViz, setDraftViz] = useState<CustomVizType>('number')
 
-  // --- Item 2: modo narrativa do dia ---
   const [narrative, setNarrative] = useLocalStorage('opsphere-overview-narrative', '')
 
-  // --- Item 3: principais contribuidores da semana ---
   const topContributors = useMemo(() => computeTopContributors(), [])
 
-  // --- Item 4: mudanças desde a última visita ---
   const [lastVisitSnapshot, setLastVisitSnapshot] = useLocalStorage<VisitSnapshot | null>('opsphere-overview-last-visit', null)
   const [visitDiff, setVisitDiff] = useState<VisitDiff | null>(null)
   const [firstVisit, setFirstVisit] = useState(false)
@@ -188,7 +184,7 @@ export default function OverviewPage({ onNavigate = () => undefined }: { onNavig
   }
 
   const startKiosk = async () => {
-    try { await document.documentElement.requestFullscreen() } catch { /* fullscreen unavailable, continue without it */ }
+    try { await document.documentElement.requestFullscreen() } catch {  }
     setKiosk(true)
     logAction('Modo TV ativado', 'Rotação automática entre módulos iniciada')
     let idx = 0
@@ -255,7 +251,6 @@ export default function OverviewPage({ onNavigate = () => undefined }: { onNavig
     setOkrEditing(v => !v)
   }
 
-  // --- Item 1: construtor de widget customizado ---
   const addCustomWidget = () => {
     const metric = metricCatalog.find(m => m.id === draftMetricId)
     if (!metric) return
@@ -273,7 +268,6 @@ export default function OverviewPage({ onNavigate = () => undefined }: { onNavig
       registerUndo('Widget customizado removido', () => setCustomWidgets(list => [...list, removed]))
     }
   }
-  // --- Item 2: modo narrativa do dia ---
   const generateNarrative = () => {
     const successPipelines = pipelines.filter(p => p.status === 'success').length
     const text = `Hoje tivemos ${successPipelines} deploys concluídos com sucesso e ${failingPipelines.length} com falha, `

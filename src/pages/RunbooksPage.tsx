@@ -97,7 +97,6 @@ export default function RunbooksPage() {
   const [ratingValue, setRatingValue] = useState(0)
   const [ratingComment, setRatingComment] = useState('')
 
-  // Item 4 — ranking de eficácia + Item 5 — sugestão por tipo de incidente
   const [suggestionType, setSuggestionType] = useState('')
 
   const playerRef = useRef<HTMLElement>(null)
@@ -254,7 +253,6 @@ export default function RunbooksPage() {
   const selectedIsStale = isStale(selected.lastEditedAt)
   const stepImagesForSelected = stepImages[selected.id] || {}
 
-  // Item 4 — ranking de eficácia dos runbooks (nota média das avaliações pós-execução)
   const effectivenessRanking = useMemo(() => runbooks.map(rb => {
     const execs = executions.filter(e => e.runbookId === rb.id)
     const rated = execs.filter(e => typeof e.rating === 'number')
@@ -262,7 +260,6 @@ export default function RunbooksPage() {
     return { runbook: rb, avgRating: avg, ratedCount: rated.length, execCount: execs.length }
   }).sort((a, b) => b.avgRating - a.avgRating || b.execCount - a.execCount), [runbooks, executions])
 
-  // Item 5 — sugestão automática por tipo de incidente (compatibilidade de tipo + nota de eficácia)
   const suggestedRunbooks = useMemo(() => {
     if (!suggestionType) return []
     return effectivenessRanking
