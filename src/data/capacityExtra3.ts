@@ -1,6 +1,5 @@
 import { peopleAllocation, sprintHistory } from './capacityExtra'
 
-// --- Item 1: taxa/hora mock por pessoa (editável na UI, valor inicial aqui) ---
 export const defaultHourlyRates: Record<string, number> = {
   'Ana Lima': 145,
   'Caio Nunes': 130,
@@ -11,13 +10,12 @@ export const defaultHourlyRates: Record<string, number> = {
   'Gabi Martins': 150,
 }
 
-export const SPRINT_HOURS = 80 // horas úteis num sprint de 2 semanas por pessoa em tempo integral
+export const SPRINT_HOURS = 80
 
 export function totalAllocationPct(person: typeof peopleAllocation[number]) {
   return Object.values(person.allocations).reduce((s, v) => s + v, 0)
 }
 
-// --- Item 2: previsão linear simples com base no histórico de sprints ---
 export interface ForecastPoint { sprint: string; utilization: number; isForecast: boolean }
 
 export function linearForecast(history: typeof sprintHistory, stepsAhead: number): ForecastPoint[] {
@@ -46,7 +44,6 @@ export function linearForecast(history: typeof sprintHistory, stepsAhead: number
   return forecastPoints
 }
 
-// --- Item 3: organograma simples do time (mock, reaproveitando nomes já usados no projeto) ---
 export interface OrgNode { name: string; role: string; children?: OrgNode[] }
 
 export const orgChart: OrgNode = {

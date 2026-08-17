@@ -1,14 +1,12 @@
 import type { Asset } from '../types'
 
-// Ativos adicionais (mock exclusivo desta feature) com garantias vencendo em breve,
-// usados para demonstrar o painel de alertas de garantia.
 export const extraAssets: Asset[] = [
   { id: 'AT-1024', name: 'Lenovo ThinkPad X1 Carbon', type: 'Notebook', owner: 'Rafael Tavares', status: 'Ativo', location: 'Rio de Janeiro', value: 8700, warranty: '08/2026' },
   { id: 'AT-1023', name: 'Switch Ubiquiti 24P', type: 'Rede', owner: 'Infra Core', status: 'Ativo', location: 'DC SP-01', value: 5400, warranty: '09/2026' },
   { id: 'AT-1022', name: 'Samsung Galaxy Tab', type: 'Mobile', owner: 'Bia Reis', status: 'Ativo', location: 'São Paulo', value: 3200, warranty: '07/2026' },
 ]
 
-export const TODAY = new Date(2026, 6, 7) // 07/07/2026 — data de referência dos dados mock
+export const TODAY = new Date(2026, 6, 7)
 export const DEPRECIATION_RATE_PER_YEAR = 0.2
 export const WARRANTY_ASSUMED_YEARS = 3
 
@@ -32,7 +30,6 @@ export function fmtDate(date: Date): string {
   return date.toLocaleDateString('pt-BR')
 }
 
-// --- Extensões: posse, criticidade, checklist, reserva, TCO, alertas de auditoria ---
 
 function hashSeed(s: string) {
   let h = 0
@@ -42,7 +39,7 @@ function hashSeed(s: string) {
 
 /** Data mock (determinística) em que um ativo entrou em estoque, usada para o alerta de auditoria. */
 export function stockSinceDate(assetId: string): Date {
-  const daysAgo = 10 + (hashSeed(assetId) % 200) // entre 10 e 210 dias atrás
+  const daysAgo = 10 + (hashSeed(assetId) % 200)
   return new Date(TODAY.getTime() - daysAgo * 86400000)
 }
 

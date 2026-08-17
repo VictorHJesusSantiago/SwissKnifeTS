@@ -36,7 +36,6 @@ export const absences: Absence[] = [
 
 export const HOURS_PER_PERSON_WEEK = 40
 
-// --- Histórico de sprints (utilização de capacidade) ---
 export interface SprintHistoryEntry { sprint: string; utilization: number }
 export const sprintHistory: SprintHistoryEntry[] = [
   { sprint: 'Sprint 18', utilization: 78 },
@@ -46,7 +45,6 @@ export const sprintHistory: SprintHistoryEntry[] = [
   { sprint: 'Sprint 22', utilization: 94 },
 ]
 
-// Utilização individual por sprint, usada para detectar burnout (>90% por 2+ sprints seguidos)
 export const personSprintUtilization: Record<string, number[]> = {
   'Ana Lima': [72, 80, 88, 91, 95],
   'Caio Nunes': [90, 92, 94, 96, 97],
@@ -57,10 +55,8 @@ export const personSprintUtilization: Record<string, number[]> = {
   'Gabi Martins': [88, 91, 93, 95, 96],
 }
 
-// --- Rodízio de plantão ---
 export const onCallRoster = ['Ana Lima', 'Caio Nunes', 'Bia Reis', 'Davi Souza', 'Ellen Costa', 'Felipe Rocha', 'Gabi Martins']
 
-// --- Skill matrix ---
 export const skills = ['Backend', 'Kubernetes', 'Segurança', 'Frontend'] as const
 export type Skill = typeof skills[number]
 export const skillMatrix: Record<string, Record<Skill, number>> = {

@@ -1,4 +1,3 @@
-// Dados/tipos auxiliares para solicitação de novos ativos e projeção de depreciação (AssetsPage).
 
 export type AssetRequestStatus = 'pendente' | 'aprovado' | 'negado'
 
@@ -9,7 +8,7 @@ export interface AssetRequest {
   justification: string
   requestedBy: string
   status: AssetRequestStatus
-  createdAt: string // ISO
+  createdAt: string
 }
 
 export const ASSET_REQUEST_TYPES = ['Notebook', 'Mobile', 'Rede', 'Segurança'] as const
