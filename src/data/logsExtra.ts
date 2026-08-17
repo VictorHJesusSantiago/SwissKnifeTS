@@ -1,6 +1,5 @@
 import { getSeed, mulberry32 } from '../utils/seed'
 
-// Dados auxiliares exclusivos para features extras da LogsPage (live tail simulado).
 const rand = mulberry32(getSeed() * 1103 + 7)
 
 export const liveServices = ['gateway', 'checkout-api', 'payments-worker', 'auth-service', 'inventory-api', 'notifications-svc']
@@ -31,7 +30,6 @@ export function buildLiveMessage() {
   return template.replace('{ms}', String(Math.floor(rand() * 900) + 20)).replace('{n}', String(Math.floor(rand() * 3) + 1))
 }
 
-// Normaliza uma mensagem de log substituindo números e ids hexadecimais, para agrupar mensagens similares.
 export function normalizeLogMessage(message: string): string {
   return message
     .toLowerCase()

@@ -1,5 +1,3 @@
-// Dados auxiliares exclusivos para features extras (rodada 3) da LogsPage:
-// dashboards salvos (combinação de filtros), histórico de buscas e simulador de retenção.
 import type { LogEntry } from '../types'
 
 export interface LogDashboard {
@@ -21,8 +19,6 @@ export const logLevelColors: Record<LogEntry['level'], string> = {
   DEBUG: '#7fa8e0',
 }
 
-// Gera uma "idade simulada em dias" determinística a partir do id do log, para o simulador de
-// retenção (não há timestamps reais com data, então derivamos um valor estável e reprodutível).
 export function simulateLogAgeDays(id: number): number {
   const hash = Math.abs((id * 2654435761) % 2 ** 31)
   return hash % 45
