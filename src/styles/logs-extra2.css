@@ -1,4 +1,3 @@
-/* Extras 2: alert rules, bookmarks/notes, comparison, grouping, anomaly, tags, timeline, selection export, top services */
 .logs-panels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .logs-panel-toggle{display:flex;align-items:center;gap:6px}
 .alert-rules{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:#081522}
