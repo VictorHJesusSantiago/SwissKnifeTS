@@ -18,7 +18,6 @@ self.addEventListener('activate', event => {
 })
 
 function putInCache(request, response) {
-  // `opaque`/erro nunca deve poluir o cache; só respostas básicas e OK.
   if (!response || response.status !== 200 || response.type === 'opaque') return response
   const clone = response.clone()
   caches.open(CACHE_NAME).then(cache => cache.put(request, clone))

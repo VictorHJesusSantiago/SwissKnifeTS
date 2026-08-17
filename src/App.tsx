@@ -93,7 +93,6 @@ function ShellInner() {
   const navigate = (id: ModuleId) => {
     window.location.hash = `/${id}`
     setActive(id)
-    // O scroll suave é movimento de tela cheia — o pior caso para sensibilidade vestibular.
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
 
