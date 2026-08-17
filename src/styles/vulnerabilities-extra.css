@@ -1,4 +1,3 @@
-/* Estilos exclusivos das funcionalidades extras da VulnerabilitiesPage. Não editar global.css. */
 
 .vuln-extra-tabs { display: flex; gap: 8px; margin: 18px 0 12px; flex-wrap: wrap; }
 .vuln-extra-tabs button { height: 33px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); background: #0d1a2a; font-size: 9px; font-weight: 700; cursor: pointer; }
