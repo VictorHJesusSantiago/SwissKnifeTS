@@ -1,6 +1,6 @@
 export interface IcsEvent {
   title: string
-  date: string // YYYY-MM-DD
+  date: string
   description?: string
 }
 

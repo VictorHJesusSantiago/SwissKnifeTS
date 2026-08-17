@@ -32,7 +32,6 @@ describe('openInNewTab', () => {
     expect(openInNewTab('blob:abc')).toBe(true)
 
     expect(spy).toHaveBeenCalledWith('blob:abc', '_blank', 'noopener,noreferrer')
-    // Defesa em profundidade: alguns navegadores ignoram a feature string.
     expect(fake.opener).toBeNull()
   })
 

@@ -25,7 +25,6 @@ describe('exportIcs', () => {
     const ics = read()
     expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0')).toBe(true)
     expect(ics.trimEnd().endsWith('END:VCALENDAR')).toBe(true)
-    // DTSTART em formato de data pura, sem hífens.
     expect(ics).toContain('DTSTART;VALUE=DATE:20260715')
     expect(ics).toContain('SUMMARY:Folga')
   })
