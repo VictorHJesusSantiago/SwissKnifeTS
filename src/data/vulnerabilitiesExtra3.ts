@@ -1,5 +1,3 @@
-// Dados mock exclusivos para a terceira leva de funcionalidades extras da VulnerabilitiesPage.
-// Não editar src/data/mockData.ts, vulnerabilitiesExtra.ts nem vulnerabilitiesExtra2.ts — arquivo auto-contido.
 import type { Vulnerability } from '../types'
 
 export interface CveCatalogEntry {
@@ -8,8 +6,6 @@ export interface CveCatalogEntry {
   typicalSeverity: Vulnerability['severity']
 }
 
-// Pequeno catálogo estático de CVEs conhecidas (não vinculado às vulnerabilidades do projeto),
-// usado como base de consulta/pesquisa independente da lista de vulnerabilidades ativas.
 export const cveCatalog: CveCatalogEntry[] = [
   { id: 'CVE-2021-44228', description: 'Log4Shell — execução remota de código via JNDI lookup no Log4j 2.x', typicalSeverity: 'Crítica' },
   { id: 'CVE-2022-22965', description: 'Spring4Shell — execução remota de código via data binding no Spring Framework', typicalSeverity: 'Crítica' },
@@ -23,7 +19,6 @@ export const cveCatalog: CveCatalogEntry[] = [
   { id: 'CVE-2015-1635', description: 'Execução remota de código no HTTP.sys do Windows via requisição HTTP malformada', typicalSeverity: 'Média' },
 ]
 
-// Itens genéricos de checklist de remediação, aplicáveis a qualquer vulnerabilidade.
 export const remediationChecklistItems: string[] = [
   'Identificar sistemas e ativos afetados',
   'Avaliar exposição e possibilidade de exploração ativa',
