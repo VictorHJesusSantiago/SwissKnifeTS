@@ -107,15 +107,12 @@ export default function NamespacesPage(){
  const [events,setEvents]=useLocalStorage<Record<string,NamespaceEvent[]>>('opsphere-namespace-events',seedNamespaceEvents)
  const [expandedEvents,setExpandedEvents]=useState<Set<string>>(new Set())
 
- // --- item 12: manifest comparison ---
  const [compareA,setCompareA]=useState(initial[0].name)
  const [compareB,setCompareB]=useState(initial[1].name)
  const [showCompare,setShowCompare]=useState(false)
 
- // --- item 6: non-prod namespace lifecycle / expiration ---
  const [renewals,setRenewals]=useLocalStorage<Record<string,number>>('opsphere-namespace-renewals',{})
 
- // --- item 8: release history panel ---
  const [expandedReleases,setExpandedReleases]=useState<Set<string>>(new Set())
  const toggleReleases=(name:string)=>setExpandedReleases(prev=>toggleInSet(prev,name))
 

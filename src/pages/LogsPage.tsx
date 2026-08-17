@@ -41,41 +41,31 @@ export default function LogsPage() {
   const [exportOpen, setExportOpen] = useState(false)
   const consoleRef = useRef<HTMLElement | null>(null)
 
-  // --- 1. Alertas configuráveis ---
   const [alertRules, setAlertRules] = useLocalStorage<AlertRule[]>('opsphere-logs-alert-rules', [])
   const [ruleLevel, setRuleLevel] = useState<AlertRule['level']>('ERROR')
   const [ruleService, setRuleService] = useState(liveServices[0])
 
-  // --- 2. Anotações/bookmarks ---
   const [notes, setNotes] = useLocalStorage<Record<number, string>>('opsphere-logs-notes', {})
 
-  // --- 3/6. Comparação de janelas de tempo + diff ---
   const [compareMode, setCompareMode] = useState(false)
 
-  // --- 4. Agrupamento automático ---
   const [groupMode, setGroupMode] = useState(false)
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
 
-  // --- 7. Tags manuais ---
   const [logTags, setLogTags] = useLocalStorage<Record<number, string[]>>('opsphere-logs-tags', {})
   const [tagFilter, setTagFilter] = useState('')
 
-  // --- 9. Exportação de selecionados ---
   const [selectedIds, setSelectedIds] = useState<Record<number, boolean>>({})
 
-  // --- panels visibility ---
   const [showAnomaly, setShowAnomaly] = useState(false)
   const [showTopServices, setShowTopServices] = useState(false)
   const [showTimeline, setShowTimeline] = useState(false)
   const [showLevelChart, setShowLevelChart] = useState(false)
 
-  // --- Dashboards salvos (combinação de filtros) ---
   const [dashboards, setDashboards] = useLocalStorage<LogDashboard[]>('opsphere-logs-dashboards', [])
 
-  // --- Histórico de buscas recentes ---
   const [searchHistory, setSearchHistory] = useLocalStorage<string[]>('opsphere-logs-search-history', [])
 
-  // --- Simulador de retenção ---
   const [retentionDays, setRetentionDays] = useState(30)
   const [appliedRetentionDays, setAppliedRetentionDays] = useState<number | null>(null)
 
@@ -100,8 +90,6 @@ export default function LogsPage() {
       }
     }, 2000)
     return () => clearInterval(interval)
-    // `addNotification` é estável (useCallback no NotificationContext), então incluí-lo aqui não
-    // reinicia o intervalo a cada render — antes da memoização do provider, reiniciaria.
   }, [live, alertRules, addNotification])
 
   const filtered = useMemo(() => logList.filter(log =>

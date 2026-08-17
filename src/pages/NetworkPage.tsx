@@ -110,36 +110,27 @@ export default function NetworkPage(){
  const [playing,setPlaying]=useState(false)
  const [hiddenGroups,setHiddenGroups]=useState<Set<string>>(new Set())
 
- // --- item 1: snapshot diff ---
  const [snapshot,setSnapshot]=useLocalStorage<NodeSnapshot[]|null>('opsphere-network-snapshot',null)
  const [showDiff,setShowDiff]=useState(false)
 
- // --- item 1b: topology time machine (multiple named snapshots + time travel) ---
  const [namedSnapshots,setNamedSnapshots]=useLocalStorage<NamedSnapshot[]>('opsphere-network-timeline',[])
- const [timeTravelIndex,setTimeTravelIndex]=useState(-1) // -1 = live state
+ const [timeTravelIndex,setTimeTravelIndex]=useState(-1)
 
- // --- item 2: ownership map by team ---
  const [teamFilter,setTeamFilter]=useState<NetworkTeam|'all'>('all')
 
- // --- item 4: single-point-of-failure risk score ---
  const spofIds = useMemo(()=>computeSpof(nodes,links),[])
 
- // --- item 2: cascading failure simulation ---
  const [cascadeHealth,setCascadeHealth]=useState<Record<string,Severity>>({})
  const [cascading,setCascading]=useState(false)
 
- // --- item 3: annotations ---
  const [annotations,setAnnotations]=useLocalStorage<NodeAnnotations>('opsphere-network-notes',{})
  const [noteDraft,setNoteDraft]=useState('')
 
- // --- item 4: heatmap ---
  const [heatmap,setHeatmap]=useState(false)
 
- // --- item 5: compare mode ---
  const [compareMode,setCompareMode]=useState(false)
  const [compareIds,setCompareIds]=useState<string[]>([])
 
- // --- item 6: critical path ---
  const [pathFrom,setPathFrom]=useState(nodes[0].id)
  const [pathTo,setPathTo]=useState(nodes[nodes.length-1].id)
  const [showPath,setShowPath]=useState(false)
@@ -225,7 +216,6 @@ export default function NetworkPage(){
  }
 
  const travelTo=(pos:number)=>{
-  // pos 0 = live; pos 1..n = namedSnapshots[pos-1]
   const idx = pos<=0 ? -1 : pos-1
   setTimeTravelIndex(idx)
   logAction('Rede: viagem no tempo da topologia', idx<0 ? 'estado ao vivo' : namedSnapshots[idx]?.label || '')
