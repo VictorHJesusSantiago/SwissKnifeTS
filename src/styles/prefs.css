@@ -35,24 +35,19 @@ html { --ui-scale: 1; }
 :root.anonymize-mode .avatar:hover,
 :root.anonymize-mode .mini-avatar:hover { filter: none; }
 
-/* Alto contraste */
 :root.high-contrast { --border: #4a5f75; --border-light: #6b8299; --muted: #b8c4d2; }
 :root.high-contrast .panel { border-width: 2px; }
 :root.high-contrast .badge { border-width: 2px; font-weight: 900; }
 
-/* Modo apresentação: esconde sidebar/topbar */
 :root.presentation-mode .sidebar, :root.presentation-mode .topbar { display: none !important; }
 :root.presentation-mode .app-main { width: 100% !important; margin-left: 0 !important; }
 :root.presentation-mode .content { max-width: 1100px; padding-top: 40px; }
 
-/* Modo leitura: tipografia ampliada */
 :root.reading-mode .content { font-size: 15px; line-height: 1.8; max-width: 1000px; }
 :root.reading-mode .content p, :root.reading-mode .content span { font-size: 1.05em; }
 
-/* Modo somente teclado: foco bem visível */
 :root.keyboard-only *:focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 3px !important; }
 
-/* Impressão dedicada por módulo */
 @media print {
   .sidebar, .topbar, .page-header__actions, .board-toolbar, .filter-button, .icon-button, .notif-backdrop, .toast-stack, .command-palette, .modal-backdrop { display: none !important; }
   .app-main { width: 100% !important; margin-left: 0 !important; }
