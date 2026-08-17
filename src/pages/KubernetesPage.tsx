@@ -35,17 +35,13 @@ export default function KubernetesPage(){
  const [selectedId,setSelectedId]=useState(scalableWorkloads[0].id)
  const selected = workloads.find(w=>w.id===selectedId) || workloads[0]
 
- // --- item 8: rolling update simulation ---
  const [rollout,setRollout]=useState<{progress:number}|null>(null)
 
- // --- item 10: node drain/cordon ---
  const [nodeStates,setNodeStates]=useLocalStorage<Record<number,NodeState>>('opsphere-k8s-node-states',{})
 
- // --- item 16: multi-terminal tabs ---
  const [terminals,setTerminals]=useState<TerminalTab[]>([{id:'t1',label:'Terminal 1',context:'default'}])
  const [activeTerminal,setActiveTerminal]=useState('t1')
 
- // --- item 5: cluster capacity planning simulator ---
  const [extraNodes,setExtraNodes]=useState(0)
  const [rbacOpen,setRbacOpen]=useState(false)
 

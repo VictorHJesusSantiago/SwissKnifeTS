@@ -166,7 +166,7 @@ export default function CapacityPage() {
     setFictitiousPerson(null)
   }
 
-  const year = 2026, month = 6 // julho (0-indexed)
+  const year = 2026, month = 6
   const daysInMonth = new Date(year, month + 1, 0).getDate()
   const firstDow = new Date(year, month, 1).getDay()
   const dayHasAbsence = (day: number) => {
@@ -176,26 +176,22 @@ export default function CapacityPage() {
   const totalAbsenceDays = absences.reduce((sum, a) => sum + (new Date(a.end).getTime() - new Date(a.start).getTime()) / 86400000 + 1, 0)
   const availableCapacityPct = Math.round(100 - (totalAbsenceDays / (totalPeople * 30)) * 100)
 
-  // Item 9 — export ausências como .ics
   const onExportAbsencesIcs = () => {
     const events = absences.map(a => ({ title: `${t('capacity.absence.title')} — ${a.person}`, date: a.start, description: `${a.person}: ${a.start} a ${a.end}` }))
     exportIcs('ausencias-capacidade.ics', events)
     logAction(t('capacity.export.icsButton'), `${events.length} eventos exportados.`)
   }
 
-  // Item 3 — export matriz de alocação
   const matrixRows = useMemo(() => activeAllocation.flatMap(p =>
     projects.map(proj => ({ pessoa: p.person, equipe: p.team, projeto: proj, alocacaoPct: p.allocations[proj] || 0 }))
   ), [activeAllocation])
 
-  // Item 5 — rodízio de plantão para os próximos 14 dias
   const oncallSchedule = useMemo(() => Array.from({ length: ONCALL_ROTATION_DAYS }).map((_, i) => {
     const date = addDays(TODAY, i)
     const person = onCallRoster[i % onCallRoster.length]
     return { date, person, isToday: i === 0 }
   }), [])
 
-  // Item 8 — burnout simulado: >90% por 2+ sprints seguidos
   const burnoutPeople = useMemo(() => {
     const result = new Set<string>()
     Object.entries(personSprintUtilization).forEach(([person, series]) => {
@@ -207,10 +203,8 @@ export default function CapacityPage() {
     return result
   }, [])
 
-  // Item 10 — simulação de férias coletivas
   const vacationStart = TODAY
   const vacationEnd = addDays(TODAY, 6)
-  // Item 1 — custo por pessoa (taxa/hora editável x alocação x horas do sprint)
   const [hourlyRates, setHourlyRates] = useLocalStorage<Record<string, number>>('opsphere-capacity-rates', defaultHourlyRates)
   const costRows = useMemo(() => activeAllocation.map(p => {
     const allocPct = totalAllocationPct(p)

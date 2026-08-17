@@ -29,7 +29,6 @@ import '../styles/assetsExtra3.css'
 
 interface LifecycleStage { label: string; date: Date; status: 'done' | 'current' | 'planned' }
 
-// --- Tipos locais para as extensões desta página (itens 21-30) ---
 interface OwnershipTransfer { from: string; to: string; date: string }
 interface ChecklistItem { label: string; done: boolean }
 interface AssetChecklist { process: OwnershipProcess; items: ChecklistItem[] }
@@ -91,7 +90,6 @@ function AssetCode({ id, size = 12, cell = 10 }: { id: string; size?: number; ce
       const x = (i % size) * cell, y = Math.floor(i / size) * cell
       ctx.fillRect(x, y, cell, cell)
     })
-    // marcadores de canto para lembrar um QR real
     ctx.fillRect(0, 0, cell * 2, cell * 2)
     ctx.fillRect((size - 2) * cell, 0, cell * 2, cell * 2)
     ctx.fillRect(0, (size - 2) * cell, cell * 2, cell * 2)
@@ -110,43 +108,33 @@ export default function AssetsPage() {
   const [form, setForm] = useState({ name: '', type: 'Notebook', owner: '', location: '' })
   const [detailAsset, setDetailAsset] = useState<Asset | null>(null)
 
-  // --- Item 21: filtro combinado owner + localização ---
   const [ownerFilter, setOwnerFilter] = useState('')
   const [locationFilter, setLocationFilter] = useState('')
   const [criticalityFilter, setCriticalityFilter] = useState('')
 
-  // --- Item 22: histórico de transferência de posse ---
   const [ownerHistory, setOwnerHistory] = useLocalStorage<Record<string, OwnershipTransfer[]>>('opsphere-assets-owner-history', {})
   const [transferOpen, setTransferOpen] = useState(false)
   const [transferOwner, setTransferOwner] = useState('')
 
-  // --- Item 23: etiquetas em lote ---
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [labelSheetOpen, setLabelSheetOpen] = useState(false)
 
-  // --- Item 24: checklist de onboarding/offboarding ---
   const [checklists, setChecklists] = useLocalStorage<Record<string, AssetChecklist>>('opsphere-assets-checklists', {})
 
-  // --- Item 26: criticidade ---
   const [criticality, setCriticality] = useLocalStorage<Record<string, Criticality>>('opsphere-assets-criticality', {})
 
-  // --- Item 27: nota fiscal / comprovante ---
   const [invoices, setInvoices] = useLocalStorage<Record<string, InvoiceMeta>>('opsphere-assets-invoices', {})
 
-  // --- Item 29: reserva de equipamento ---
   const [reservations, setReservations] = useLocalStorage<Record<string, Reservation>>('opsphere-assets-reservations', {})
   const [reserveOpen, setReserveOpen] = useState(false)
   const [reserveName, setReserveName] = useState('')
 
-  // --- Item 28: gráfico de distribuição ---
   const [distributionMode, setDistributionMode] = useState<'type' | 'location'>('type')
 
-  // --- Item 6: solicitação/aprovação de novo ativo ---
   const [assetRequests, setAssetRequests] = useLocalStorage<AssetRequest[]>('opsphere-assets-requests', initialAssetRequests)
   const [requestModal, setRequestModal] = useState(false)
   const [requestForm, setRequestForm] = useState({ name: '', type: ASSET_REQUEST_TYPES[0] as string, justification: '' })
 
-  // --- Item 7: projeção de depreciação ---
   const [depreciationAssetId, setDepreciationAssetId] = useState<string>('')
 
   const owners = useMemo(() => Array.from(new Set(assets.map(a => a.owner))).sort(), [assets])
@@ -169,7 +157,6 @@ export default function AssetsPage() {
   }
   const expiringAssets = useMemo(() => assets.map(a => ({ asset: a, status: warrantyStatus(a) })).filter(x => x.status), [assets])
 
-  // --- Item 25: alertas de auditoria (sem owner ou parado em estoque há muito tempo) ---
   const auditAlerts = useMemo(() => assets.filter(a =>
     a.owner === '—' || a.owner.trim() === '' ||
     (a.status === 'Estoque' && daysInStock(a.id) > STOCK_ALERT_DAYS_THRESHOLD)
@@ -193,7 +180,6 @@ export default function AssetsPage() {
   }
   const icon = (type: string) => type === 'Notebook' ? <Laptop /> : type === 'Mobile' ? <Smartphone /> : type === 'Rede' ? <Wifi /> : <Boxes />
 
-  // --- Item 6: solicitação/aprovação de novo ativo ---
   const submitAssetRequest = () => {
     if (!requestForm.name.trim() || !requestForm.justification.trim()) return
     const request: AssetRequest = {
@@ -302,7 +288,6 @@ export default function AssetsPage() {
     return Array.from(counts.entries()).map(([label, value], i) => ({ label, value, color: palette[i % palette.length] }))
   }, [assets])
 
-  // --- Item 30: TCO ---
   const tcoRows = useMemo(() => assets.map(a => {
     const maintenance = estimateMaintenanceCost(a.value)
     return { asset: a, maintenance, total: a.value + maintenance }
@@ -312,7 +297,6 @@ export default function AssetsPage() {
     'Valor de compra': r.asset.value, 'Manutencao estimada': r.maintenance, 'TCO total': r.total,
   })), [tcoRows])
 
-  // --- Item 7: projeção de depreciação (5 anos) para o ativo selecionado ---
   const depreciationAsset = useMemo(() => assets.find(a => a.id === depreciationAssetId) ?? assets[0], [assets, depreciationAssetId])
   const depreciationProjection = useMemo(() => depreciationAsset ? projectDepreciation(depreciationAsset.value, DEPRECIATION_RATE_PER_YEAR, 5) : [], [depreciationAsset])
   const depreciationMax = Math.max(1, ...depreciationProjection.map(p => p.value))
@@ -337,7 +321,7 @@ export default function AssetsPage() {
       </div>
     </section>}
 
-    {/* Item 25: alertas de auditoria */}
+    {}
     {auditAlerts.length > 0 && <section className="panel audit-alert-panel">
       <div className="panel__header" style={{ padding: 0, border: 'none' }}><div><span className="eyebrow">{t('assets.alerts.eyebrow')}</span><h2><AlertTriangle size={16} /> {t('assets.alerts.title')}</h2></div></div>
       <div className="audit-alert-panel__list">
@@ -351,7 +335,7 @@ export default function AssetsPage() {
       </div>
     </section>}
 
-    {/* Item 28: distribuição de ativos */}
+    {}
     <section className="panel distribution-panel">
       <div className="panel__header" style={{ padding: 0, border: 'none' }}><div><span className="eyebrow">{t('assets.distribution.eyebrow')}</span><h2>{distributionMode === 'type' ? t('assets.distribution.byType') : t('assets.distribution.byLocation')}</h2></div></div>
       <div className="distribution-panel__toggle">
@@ -363,7 +347,7 @@ export default function AssetsPage() {
       </div>
     </section>
 
-    {/* Item 30: relatório de TCO */}
+    {}
     <section className="panel tco-panel">
       <div className="panel__header" style={{ padding: 0, border: 'none' }}>
         <div><span className="eyebrow">{t('assets.tco.eyebrow')}</span><h2>{t('assets.tco.title')}</h2></div>
@@ -377,7 +361,7 @@ export default function AssetsPage() {
       </div>
     </section>
 
-    {/* Item 6: fluxo de solicitação/aprovação de novo ativo */}
+    {}
     <section className="panel request-panel">
       <div className="panel__header" style={{ padding: 0, border: 'none' }}>
         <div><span className="eyebrow">{t('assets.request.eyebrow')}</span><h2><ClipboardList size={16} /> {t('assets.request.pendingTitle')}</h2></div>
@@ -399,7 +383,7 @@ export default function AssetsPage() {
       </div>}
     </section>
 
-    {/* Item 7: gráfico de projeção de depreciação */}
+    {}
     <section className="panel depreciation-chart-panel">
       <div className="panel__header" style={{ padding: 0, border: 'none' }}>
         <div><span className="eyebrow">{t('assets.depreciationChart.eyebrow')}</span><h2><TrendingDown size={16} /> {t('assets.depreciationChart.title')}</h2></div>
@@ -485,7 +469,7 @@ export default function AssetsPage() {
       </div>
     </Modal>}
 
-    {/* Item 23: etiquetas em lote — sheet estilo A4, fora do .modal-backdrop para não ser ocultado na impressão */}
+    {}
     {labelSheetOpen && <div className="label-sheet-overlay" onMouseDown={() => setLabelSheetOpen(false)}>
       <div className="label-sheet" onMouseDown={e => e.stopPropagation()}>
         <div className="label-sheet__header">
@@ -531,7 +515,7 @@ export default function AssetsPage() {
         <div className="depreciation-row"><span>{t('assets.tco.maintenance')}</span><strong>{formatCurrency(maintenance)}</strong></div>
         <div className="depreciation-row"><span>{t('assets.tco.total')}</span><strong>{formatCurrency(detailAsset.value + maintenance)}</strong></div>
 
-        {/* Item 22: transferência / histórico de posse */}
+        {}
         <div className="asset-detail-section">
           <span className="eyebrow">{t('assets.transfer.history')}</span>
           <div className="ownership-history">
@@ -550,7 +534,7 @@ export default function AssetsPage() {
           )}
         </div>
 
-        {/* Item 29: reserva de equipamento */}
+        {}
         {detailAsset.status === 'Estoque' && <div className="asset-detail-section">
           <span className="eyebrow">{t('assets.reserve.title')}</span>
           {reservations[detailAsset.id] ? <p><Bookmark size={14} /> {t('assets.reserved.badge')} <strong>{reservations[detailAsset.id].reservedFor}</strong> ({reservations[detailAsset.id].date})</p> : (
@@ -564,7 +548,7 @@ export default function AssetsPage() {
           )}
         </div>}
 
-        {/* Item 24: checklist de onboarding/offboarding */}
+        {}
         <div className="asset-detail-section">
           <span className="eyebrow">{t('assets.checklist.eyebrow')}</span>
           <div className="inline-form">
@@ -588,7 +572,7 @@ export default function AssetsPage() {
           </div>}
         </div>
 
-        {/* Item 25: destaque de alerta */}
+        {}
         {(detailAsset.owner === '—' || detailAsset.owner.trim() === '' || isStockLong) && <div className="asset-detail-section">
           <span className="eyebrow">{t('assets.alerts.eyebrow')}</span>
           <p className="audit-alert-panel__tag" style={{ display: 'inline-block' }}>
@@ -596,7 +580,7 @@ export default function AssetsPage() {
           </p>
         </div>}
 
-        {/* Item 27: anexo de nota fiscal / comprovante */}
+        {}
         <div className="asset-detail-section">
           <span className="eyebrow">{t('assets.invoice.eyebrow')}</span>
           <div className="invoice-box">
