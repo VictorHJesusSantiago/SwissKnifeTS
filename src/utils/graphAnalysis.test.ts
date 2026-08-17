@@ -32,8 +32,6 @@ describe('detectCycle', () => {
   })
 
   it('não contamina componentes acíclicos varridos depois de um ciclo (regressão)', () => {
-    // 'a→b→a' é um ciclo; 'x→y' é um ramo independente e limpo. O backtracking incompleto
-    // deixava 'a'/'b' presos em onStack e fazia a varredura seguinte inventar ciclos.
     const nodes = ['a', 'b', 'x', 'y'].map(node)
     const links: GraphLink[] = [
       { source: 'a', target: 'b' },
@@ -61,7 +59,6 @@ describe('detectCycle', () => {
 
 describe('blastRadius', () => {
   it('retorna todos os dependentes transitivos, não o próprio nó', () => {
-    // c depende de b, que depende de a: derrubar 'a' afeta b e c.
     const links: GraphLink[] = [{ source: 'b', target: 'a' }, { source: 'c', target: 'b' }]
     const affected = blastRadius('a', links)
     expect([...affected].sort()).toEqual(['b', 'c'])

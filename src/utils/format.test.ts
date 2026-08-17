@@ -22,13 +22,8 @@ describe('formatCurrency', () => {
   })
 })
 
-/* A app representa dinheiro como `number` de reais inteiros, não como centavos. Isso só é seguro
- * porque todo valor derivado é arredondado na origem — caso contrário a aritmética de ponto
- * flutuante vazaria para a exportação CSV, que escreve o número cru (a UI esconderia o problema,
- * pois formatCurrency usa maximumFractionDigits: 0). Estes testes travam essa invariante. */
 describe('invariante monetária: valores derivados são inteiros', () => {
   it('estimateMaintenanceCost devolve inteiro mesmo com base que gera fração', () => {
-    // 8500 * 0.08 = 680 (exato); 1234 * 0.08 = 98.72 (fracionário)
     for (const value of [8500, 1234, 999, 1, 7777]) {
       expect(Number.isInteger(estimateMaintenanceCost(value))).toBe(true)
     }
@@ -41,10 +36,8 @@ describe('invariante monetária: valores derivados são inteiros', () => {
   })
 
   it('a depreciação nunca fica negativa, mesmo além da vida útil', () => {
-    // Com taxa de 20%/ano, o ano 7 daria fator -0.4 sem o clamp.
     const points = projectDepreciation(1000, 0.2, 8)
     for (const point of points) expect(point.value).toBeGreaterThanOrEqual(0)
-    // Índice explícito em vez de `.at(-1)`: o lib do tsconfig é ES2020.
     expect(points[points.length - 1].value).toBe(0)
   })
 

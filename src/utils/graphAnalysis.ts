@@ -33,9 +33,6 @@ export function detectCycle(nodes: GraphNode[], links: GraphLink[]): CycleResult
   const cycleNodes = new Set<string>()
   const cycleLinks = new Set<string>()
 
-  // O backtracking (onStack.delete + path.pop) precisa acontecer sempre, inclusive quando um
-  // ciclo é encontrado: sair cedo deixaria nós presos em `onStack` e faria a próxima raiz da
-  // varredura reportar ciclos inexistentes.
   function dfs(node: string) {
     visited.add(node)
     onStack.add(node)
