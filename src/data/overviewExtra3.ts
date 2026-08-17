@@ -1,7 +1,6 @@
 import { initialTickets, pipelines } from './mockData'
 import { getHistoryFor } from './pipelinesExtra'
 
-// --- Item 1: construtor de widget customizado ---
 export type CustomMetricId =
   | 'ticketsOpen' | 'criticalVulns' | 'pipelinesRunning' | 'monthlyCost'
   | 'deploysToday' | 'failingPipelines' | 'availability' | 'leadTime'
@@ -47,7 +46,6 @@ export interface CustomWidget {
   createdAt: number
 }
 
-// --- Item 3: principais contribuidores da semana ---
 export interface Contributor {
   name: string
   score: number
@@ -71,7 +69,6 @@ export function computeTopContributors(): Contributor[] {
     .slice(0, 5)
 }
 
-// --- Item 4: mudanças desde a última visita ---
 export interface VisitSnapshot {
   timestamp: number
   ticketsOpen: number

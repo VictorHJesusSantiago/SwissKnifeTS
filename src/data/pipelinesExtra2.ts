@@ -52,7 +52,7 @@ export function computeDora(pipelines: Pipeline[]): DoraMetrics {
       totalRuns++
       if (run.status === 'failed') {
         totalFailed++
-        totalFailedDuration += run.durationSeconds * 4 // aproxima tempo de recuperação como múltiplo da duração da execução
+        totalFailedDuration += run.durationSeconds * 4
       }
     })
   })

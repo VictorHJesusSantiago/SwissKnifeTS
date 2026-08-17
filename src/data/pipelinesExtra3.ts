@@ -1,7 +1,5 @@
 import type { PipelineRun } from './pipelinesExtra'
 
-// --- Item 5: meta-DAG entre pipelines (cadeia mock fixa de disparo) ---
-// checkout-api (1) dispara identity-service (2), que dispara web-storefront (3), que dispara ledger-worker (4).
 export const PIPELINE_TRIGGER_CHAIN: Record<number, number[]> = {
   1: [2],
   2: [3],
@@ -9,7 +7,6 @@ export const PIPELINE_TRIGGER_CHAIN: Record<number, number[]> = {
   4: [],
 }
 
-// --- Item 6: custo estimado por execução ---
 export const COST_PER_MINUTE_BRL = 0.8
 
 export function estimateRunCost(run: PipelineRun): number {
@@ -20,7 +17,6 @@ export function estimateMonthlyCost(runs: PipelineRun[]): number {
   return Math.round(runs.reduce((sum, r) => sum + estimateRunCost(r), 0) * 100) / 100
 }
 
-// --- Item 7: registro de artefatos simulado ---
 export interface RunArtifact {
   name: string
   sizeMb: number

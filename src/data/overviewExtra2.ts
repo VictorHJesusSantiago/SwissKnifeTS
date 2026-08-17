@@ -14,8 +14,6 @@ export const upcomingEvents: UpcomingEvent[] = [
   { id: 'ev4', title: 'Janela de manutenção - rede DC SP-01', date: '22/07 · 01h00', kind: 'maintenance' },
 ]
 
-// Data mock fixa do último incidente crítico já resolvido, usada apenas quando não há
-// nenhum P0/vulnerabilidade crítica em aberto no momento (caso contrário o contador zera).
 export const lastResolvedCriticalIncidentDate = '2026-05-02'
 
 export function daysSince(dateStr: string): number {
