@@ -1,5 +1,3 @@
-// Dados e tipos auxiliares para o módulo de Runbooks (mock, apenas leitura/consumo pela RunbooksPage).
-// Mantido em arquivo próprio para não editar src/data/mockData.ts nem src/types/index.ts.
 
 export interface RunbookVersion { version: number; steps: string[]; savedAt: string }
 
@@ -17,7 +15,7 @@ export interface ExecutionRecord {
 
 export interface StepMeta {
   branchCondition?: string
-  branchTargetStep?: number // 1-indexed destino do "pular para"
+  branchTargetStep?: number
   imageName?: string
   imageType?: string
 }
@@ -32,7 +30,7 @@ export interface Runbook {
   incidentType: string
   versions: RunbookVersion[]
   serviceId?: string
-  lastEditedAt: string // ISO date
+  lastEditedAt: string
   stepMeta?: Record<number, StepMeta>
 }
 

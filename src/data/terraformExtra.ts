@@ -1,5 +1,3 @@
-// Dados mock exclusivos para as funcionalidades extras da TerraformPage.
-// Não editar src/data/mockData.ts — este arquivo é auto-contido.
 
 export type PlanAction = 'add' | 'change' | 'destroy'
 
@@ -54,7 +52,6 @@ export const plans: TerraformPlan[] = [
   },
 ]
 
-// Grafo de dependências: aresta A -> B significa "A depende de B"
 export interface DependencyEdge { from: string; to: string }
 
 export const dependencyNodes: string[] = [
@@ -100,7 +97,6 @@ export const initialApplies: ApplyEvent[] = [
   { id: 'apply-1037', date: '28/06/2026 14:03', author: 'Ana Lima', summary: 'Criação da subnet privada sa-east-1a', status: 'success' },
 ]
 
-// Custo mensal aproximado em Reais (R$) por tipo de recurso Terraform.
 export const monthlyCostByType: Record<string, number> = {
   aws_vpc: 0,
   aws_subnet: 0,
