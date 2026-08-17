@@ -5,7 +5,7 @@ export function exportBackup() {
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i)
     if (!key || !key.startsWith(PREFIX)) continue
-    try { data[key] = JSON.parse(localStorage.getItem(key)!) } catch { /* ignore */ }
+    try { data[key] = JSON.parse(localStorage.getItem(key)!) } catch {  }
   }
   const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)

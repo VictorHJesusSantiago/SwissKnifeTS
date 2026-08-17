@@ -22,7 +22,6 @@ describe('configProfiles', () => {
     const [profile] = listProfiles()
     expect(profile.name).toBe('meu-perfil')
     expect(profile.data).toHaveProperty('opsphere-theme', 'light')
-    // Dados de domínio não são preferência de UI e não devem entrar no perfil.
     expect(profile.data).not.toHaveProperty('opsphere-tickets')
   })
 

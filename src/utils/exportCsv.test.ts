@@ -5,7 +5,6 @@ import { exportCsv } from './exportCsv'
 function captureCsv(): () => string {
   let captured = ''
   vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {
-    // O jsdom não resolve blob.text() de forma síncrona; lemos a parte interna do Blob.
     void (blob as Blob).text().then(text => { captured = text })
     return 'blob:mock'
   })
@@ -30,7 +29,6 @@ describe('exportCsv', () => {
     exportCsv('inject', [{ nome: '=HYPERLINK("http://evil","clique")', nota: 10 }])
     await vi.waitFor(() => expect(read()).not.toBe(''))
     const [, dataRow] = read().split('\n')
-    // A célula precisa começar com o apóstrofo de escape, nunca com '='.
     expect(dataRow.startsWith('"\'=HYPERLINK')).toBe(true)
   })
 
