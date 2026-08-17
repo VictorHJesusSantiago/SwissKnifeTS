@@ -1,8 +1,3 @@
-/* Fontes auto-hospedadas — geradas a partir do Google Fonts, subsets latin + latin-ext.
- * Auto-hospedadas de propósito: o @import externo entregava o IP de cada visitante ao Google,
- * contradizendo a alegação de privacidade do FAQ, e adicionava um waterfall de render-blocking.
- * Manrope é variável (um arquivo cobre 400-800), por isso declara faixa de peso.
- * Para atualizar: rode novamente o gerador do audit (ver CLAUDE.md). */
 
 @font-face {
   font-family: 'DM Mono';

@@ -1,6 +1,3 @@
-/* As fontes vêm de ./fonts.css (auto-hospedadas, importado em main.tsx antes deste arquivo).
-   Não reintroduza um @import de CDN aqui: além do vazamento de privacidade, um @import no topo
-   do CSS cria um waterfall serial de render-blocking. */
 
 :root {
   color-scheme: dark;
@@ -25,10 +22,6 @@
 }
 
 * { box-sizing: border-box; }
-/* WCAG 1.4.10 (Reflow): o documento não pode forçar scroll horizontal. O `min-width: 1180px`
-   anterior obrigava scroll bidimensional em TODO o conteúdo, inclusive texto. As tabelas densas
-   e os grafos — que a norma isenta por exigirem layout bidimensional — rolam dentro do próprio
-   container (ver .table-panel / .graph-scroll abaixo). */
 html { min-width: 320px; background: var(--bg); }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 85% -10%, #112b3d 0, transparent 28%), var(--bg); }
 button, input, select { font: inherit; }
@@ -297,13 +290,6 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
 .locked-hint{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:7px;color:var(--warning);background:#30291d;font-size:9px}
 
 
-/* ══ Acessibilidade: prefers-reduced-motion (WCAG 2.3.3 / 2.2.2) ═══════════════════════════
-   Usuários com sensibilidade vestibular pedem redução de movimento no sistema operacional.
-   Anular a duração em vez de usar `animation: none` preserva os estados finais e os eventos
-   `transitionend`/`animationend`, então nada de lógica depende de um evento que nunca chega.
-   `!important` é necessário para vencer as declarações inline e por-componente existentes.
-   As animações dirigidas por JS (scroll suave, trace de pacote nos grafos) respeitam a mesma
-   preferência via o hook usePrefersReducedMotion. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -312,25 +298,13 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
     scroll-behavior: auto !important;
   }
   html { scroll-behavior: auto !important; }
-  /* O spinner comunica progresso; mantê-lo girando devagar preserva o significado sem o
-     efeito estroboscópico. */
   .spin { animation-duration: 3s !important; animation-iteration-count: infinite !important; }
   .pulse-dot { box-shadow: 0 0 0 4px #6ce5c41a !important; }
 }
 
-/* ══ Reflow responsivo (WCAG 1.4.10) ═══════════════════════════════════════════════════════
-   O documento não pode forçar scroll horizontal. A app foi desenhada para telas largas de
-   operação, então degradamos a densidade por breakpoint em vez de fixar `min-width: 1180px`
-   no <html> (que obrigava scroll bidimensional em TODO o conteúdo, inclusive texto).
 
-   O prefixo `:root` em várias regras é deliberado: estas classes são definidas em
-   src/styles/*-extra*.css, que o Vite injeta DEPOIS de global.css quando o chunk da página
-   carrega. Com especificidade igual, a regra da página venceria por ordem de origem; `:root`
-   eleva para 0,2,0 e garante o colapso independentemente da ordem de injeção.
 
-   Verificado por e2e em 320/768/1280px nas 16 rotas (ver e2e/navigation.spec.ts). */
 
-/* ── Nível 1 (≤1180px): densidade reduzida, nada de scroll horizontal do documento ───────── */
 @media (max-width: 1180px) {
   .sidebar { width: 72px; }
   .sidebar .brand > div:last-child,
@@ -345,12 +319,10 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
   .metric-grid { grid-template-columns: repeat(2, 1fr); }
   .global-search { width: auto; min-width: 150px; flex: 1; }
 
-  /* Grades desenhadas para telas largas: colapsam para pilha única. */
   .dashboard-grid, .split-layout, .graph-layout, .terraform-layout,
   .k8s-grid, .capacity-grid { grid-template-columns: 1fr; }
   .kanban { grid-template-columns: repeat(2, 1fr); }
 
-  /* Linhas flex densas: sem wrap elas empurram o layout além do viewport. */
   :root .panel__header, :root .panel-header-actions, :root .panel__actions,
   :root .graph-toolbar, :root .form-actions, :root .donut-pair,
   :root .status-banner, :root .status-banner__chips, :root .tab-strip,
@@ -359,58 +331,38 @@ kbd { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 4p
   :root .compliance-toolbar, :root .runbook-toolbar, :root .runbook-toolbar-row,
   :root .tf-diff-toolbar, :root .vuln-compare-toolbar, :root .settings-row,
   :root .week-picker, :root .team-capacity__info { flex-wrap: wrap; }
-  /* flex-shrink:0 + min-width auto impedem o item de encolher, estourando o container. */
   :root .panel-header-actions { flex-shrink: 1; min-width: 0; }
-  /* Com o banner em wrap, os chips ganham a linha inteira; sem isto o `margin-left: auto`
-     original continuaria empurrando-os para fora. */
   :root .status-banner__chips { margin-left: 0; }
   :root .week-picker span { min-width: 0; }
-  /* Controles com largura fixa são a causa mais comum de estouro. */
   :root select, :root input, :root .search-input, :root .global-search { max-width: 100%; min-width: 0; }
 
-  /* Rede de segurança da 1.4.10: conteúdo denso remanescente (tabelas largas, grafos SVG,
-     gráficos comparativos) rola DENTRO do próprio painel — o que a norma permite por exigir
-     layout bidimensional — em vez de rolar o documento. Sem isto, cada painel novo com
-     conteúdo largo reintroduz o scroll horizontal global. */
   :root .panel { overflow-x: auto; }
   :root .content > * { min-width: 0; }
 }
 
-/* ── Nível 2 (≤760px): pilha única ───────────────────────────────────────────────────────── */
 @media (max-width: 760px) {
   .kanban, .form-grid, .traffic-kpis, .node-grid { grid-template-columns: 1fr; }
   .metric-grid { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }
-  /* O kanban tem colunas de 600px de altura mínima; em telas estreitas vira scroll infinito. */
   .kanban-column { min-height: 0; }
 
   .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
   .topbar__right { flex-wrap: wrap; gap: 8px; }
-  /* A borda divisória vira ruído quando as linhas quebram. */
   .live-status { padding-right: 0; border-right: 0; }
-  /* A busca ganha a linha inteira: comprimida na mesma linha que os ícones, o placeholder
-     quebrava em 3 linhas dentro de um botão de 36px e colidia com o status ao lado. */
   :root .global-search { flex: 1 0 100%; }
   :root .global-search span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  /* O atalho ⌘K não se aplica em toque e só rouba espaço. */
   :root .global-search kbd { display: none; }
-  /* "Sistemas operacionais" já é comunicado pelo OnlineStatusBanner e pelo centro de
-     notificações; em telas estreitas o rótulo duplicado não paga o espaço que ocupa. */
   :root .live-status { display: none; }
   .content { padding: 18px 12px 40px; }
   .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
   .page-header__actions { flex-wrap: wrap; }
   h1 { font-size: 23px; }
 
-  /* Layouts com colunas de largura fixa em px não cabem em 320px menos a sidebar. */
   :root .runbook-layout { grid-template-columns: 1fr; }
   :root .content [class*="-grid"] { grid-template-columns: 1fr; }
   :root .content [class*="__row"], :root .content [class*="-row"] { flex-wrap: wrap; }
-  /* Itens de grid têm min-width auto e não encolhem abaixo do min-content: 4 colunas de KPI
-     não cabem, duas mantêm os números legíveis. */
   :root .asset-summary { grid-template-columns: repeat(2, 1fr); }
   :root .asset-summary > div:nth-child(2) { border-right: 0; }
 }
 
-/* Qualquer conteúdo que exija layout bidimensional rola no próprio container, nunca no body. */
 .graph-scroll { overflow-x: auto; }
