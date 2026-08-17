@@ -1,4 +1,3 @@
-/* Extras 2: duplicate detection, TTR metrics, round-robin, dependencies, checklist, list view, story points, stale badge, reactions */
 .duplicate-warning{display:flex;flex-direction:column;gap:6px;padding:10px;margin:0 20px 8px;border:1px solid var(--warning);border-radius:8px;background:#2a230f;color:#e7c873;font-size:8px}
 .ttr-panel{display:flex;flex-wrap:wrap;gap:10px;padding:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:10px;background:#081522}
 .ttr-panel__item{display:flex;flex-direction:column;gap:2px;min-width:80px}
