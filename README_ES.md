@@ -45,7 +45,7 @@
 
 ---
 
-## 📑 Índice
+## 📑 Tabla de Contenidos
 
 <details>
 <summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
@@ -94,32 +94,38 @@
 
 </details>
 
-## 🌟 Resumen
+## 🌟 Visión General
 
 <details>
-<summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
+<summary>Haga clic para expandir o contraer esta sección</summary>
 
-**Opsphere** (paquete `opsphere`) es un **centro unificado de operaciones de ingeniería** construido con React, TypeScript, Vite y D3.js. Consolida **16 páginas de producto** que cubren infraestructura, entrega, observabilidad y gobernanza en una sola **single-page application**.
-
-> 🧰 **Principio central:** datos operativos de demostración en `src/data`, design system compartido en `src/components`, páginas con carga bajo demanda y **persistencia en `localStorage`** para las acciones del usuario (tickets, activos, namespaces, runbooks). Los grafos de red y microservicios usan simulación de fuerzas de D3.js con zoom y nodos arrastrables.
-
-### 🎯 Objetivos del Sistema
-
-| Objetivo | Descripción |
-|----------|-------------|
-| 🧭 **Visión ejecutiva** | Panorama de la plataforma de un vistazo |
-| 🔄 **CI/CD** | Métricas & ejecución de pipelines |
-| 📜 **Logs** | Explorador de logs con búsqueda, filtros y exportación |
-| 🎫 **Tickets** | Tablero de tickets con persistencia local |
-| 🌐 **Red** | Topología de red interactiva |
-| ☸️ **Kubernetes** | Salud de clústeres & namespaces self-service |
-| 🗺️ **Dependencias** | Mapa de dependencias entre microservicios |
-| 📋 **Runbooks** | Checklists interactivos con historial |
-
----
+Esta sección resume el propósito y los flujos del proyecto. Consulte también las descripciones de módulos existentes en este README.
 
 </details>
 
+
+---
+
+<div align="center">
+
+---
+
+### Opsphere · SwissKnifeTS
+
+*Centro unificado de operaciones de ingeniería — 16 páginas, una SPA.*
+
+[![React](https://img.shields.io/badge/Construido%20con-React%2018-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/Tipado-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Powered%20by-Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![D3](https://img.shields.io/badge/Grafos-D3.js-F9A03C?style=flat-square&logo=d3&logoColor=white)](https://d3js.org/)
+
+<br/>
+
+```
+"De la visión ejecutiva al terminal — infraestructura, entrega, observabilidad y gobernanza en un solo lugar."
+```
+
+</div>
 ## 🏗️ Arquitectura del Sistema
 
 <details>
@@ -477,7 +483,7 @@ npm run test:e2e        # playwright test
 
 </details>
 
-## 📊 Métricas & Monitoreo
+## 📊 Métricas & Monitorización
 
 <details>
 <summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
@@ -522,25 +528,28 @@ npm audit --omit=dev --audit-level=high
 
 </details>
 
+### 🌟 Resumen
+
+<details>
+<summary>▶️ <strong>Haga clic para expandir / contraer esta sección</strong></summary>
+
+**Opsphere** (paquete `opsphere`) es un **centro unificado de operaciones de ingeniería** construido con React, TypeScript, Vite y D3.js. Consolida **16 páginas de producto** que cubren infraestructura, entrega, observabilidad y gobernanza en una sola **single-page application**.
+
+> 🧰 **Principio central:** datos operativos de demostración en `src/data`, design system compartido en `src/components`, páginas con carga bajo demanda y **persistencia en `localStorage`** para las acciones del usuario (tickets, activos, namespaces, runbooks). Los grafos de red y microservicios usan simulación de fuerzas de D3.js con zoom y nodos arrastrables.
+
+### 🎯 Objetivos del Sistema
+
+| Objetivo | Descripción |
+|----------|-------------|
+| 🧭 **Visión ejecutiva** | Panorama de la plataforma de un vistazo |
+| 🔄 **CI/CD** | Métricas & ejecución de pipelines |
+| 📜 **Logs** | Explorador de logs con búsqueda, filtros y exportación |
+| 🎫 **Tickets** | Tablero de tickets con persistencia local |
+| 🌐 **Red** | Topología de red interactiva |
+| ☸️ **Kubernetes** | Salud de clústeres & namespaces self-service |
+| 🗺️ **Dependencias** | Mapa de dependencias entre microservicios |
+| 📋 **Runbooks** | Checklists interactivos con historial |
+
 ---
 
-<div align="center">
-
----
-
-### Opsphere · SwissKnifeTS
-
-*Centro unificado de operaciones de ingeniería — 16 páginas, una SPA.*
-
-[![React](https://img.shields.io/badge/Construido%20con-React%2018-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/Tipado-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Powered%20by-Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![D3](https://img.shields.io/badge/Grafos-D3.js-F9A03C?style=flat-square&logo=d3&logoColor=white)](https://d3js.org/)
-
-<br/>
-
-```
-"De la visión ejecutiva al terminal — infraestructura, entrega, observabilidad y gobernanza en un solo lugar."
-```
-
-</div>
+</details>

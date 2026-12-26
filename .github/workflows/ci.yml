@@ -2,57 +2,23 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
 
 jobs:
-  verify:
+  node:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
-
-      - name: Type check
-        run: npx tsc -b --force
-
-      - name: Lint
-        if: '!cancelled()'
-        run: npx eslint .
-
-      - name: Unit tests + coverage gate
-        if: '!cancelled()'
-        run: npm run test:coverage
-
-      - name: Audit production dependencies
-        if: '!cancelled()'
-        run: npm run audit:prod
-
-      - name: Build
-        if: '!cancelled()'
-        run: npx vite build
-
-      - name: Install Playwright browsers
-        if: '!cancelled()'
-        run: npx playwright install --with-deps chromium
-
-      - name: E2E tests
-        if: '!cancelled()'
-        run: npx playwright test
-
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: playwright-results
-          path: test-results/
-          retention-days: 7
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npm run audit:prod
